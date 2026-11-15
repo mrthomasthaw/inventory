@@ -216,7 +216,7 @@ const CustomerView = {
         }
     },
     mounted() {
-        this.searchCustomers();
+        this.searchBusinessLocations();
     },
     methods: {
         async searchCustomers() {

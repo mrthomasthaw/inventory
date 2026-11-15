@@ -1,0 +1,39 @@
+package com.mrthaw.inventory_backend.inventory.business_location.controller;
+
+import com.mrthaw.inventory_backend.common.response.ApiResponse;
+import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.inventory.business_location.dto.BusinessLocationCreateRequestDto;
+import com.mrthaw.inventory_backend.inventory.business_location.dto.BusinessLocationResponseDto;
+import com.mrthaw.inventory_backend.inventory.business_location.dto.BusinessLocationSearchRequestDto;
+import com.mrthaw.inventory_backend.inventory.business_location.dto.BusinessLocationUpdateRequestDto;
+import com.mrthaw.inventory_backend.inventory.business_location.service.BusinessLocationService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/v1/business-locations")
+@CrossOrigin(origins = "http://localhost:8080")
+@RequiredArgsConstructor
+public class BusinessLocationController {
+
+    private final BusinessLocationService businessLocationService;
+
+    @PostMapping("/search")
+    public ApiResponse<PageResult<BusinessLocationResponseDto>> searchBusinessLocations(@RequestBody BusinessLocationSearchRequestDto searchDto) {
+        return ApiResponse.success(businessLocationService.searchBusinessLocations(searchDto));
+    }
+
+    @PostMapping
+    public ApiResponse<Map<String, Long>> createBusinessLocation(@Valid @RequestBody BusinessLocationCreateRequestDto createRequestDto) {
+        return ApiResponse.success(Map.of("businessLocationId",  businessLocationService.createBusinessLocation(createRequestDto)));
+    }
+
+    @PatchMapping
+    public ApiResponse<Void> updateBusinessLocation(@Valid @RequestBody BusinessLocationUpdateRequestDto updateRequestDto) {
+        businessLocationService.updateBusinessLocation(updateRequestDto);
+        return ApiResponse.success();
+    }
+}
