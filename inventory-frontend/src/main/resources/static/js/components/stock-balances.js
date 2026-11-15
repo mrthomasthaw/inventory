@@ -66,7 +66,7 @@ const StockBalanceView = {
                                     <th class="p-3">Business Location</th>
                                     <th class="p-3">Available Qty</th>
                                     <th class="p-3">Pending Qty</th>
-                                    <th class="p-3 pr-4 text-right">Total Qty</th>
+                                    <th class="p-3">Total Qty</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">
