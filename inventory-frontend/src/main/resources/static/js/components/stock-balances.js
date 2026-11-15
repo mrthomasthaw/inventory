@@ -192,7 +192,7 @@ const StockBalanceView = {
         },
 
         resetSearch() {
-            this.searchQuery = { code: '', name: '', locationType: '', status: '' };
+            this.searchQuery = { itemCode: '', itemName: '', businessLocationId: '' };
             this.currentPage = 0;
             this.searchStockBalances();
         },
