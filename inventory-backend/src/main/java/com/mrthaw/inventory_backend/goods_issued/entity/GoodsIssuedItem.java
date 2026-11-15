@@ -30,6 +30,8 @@ public class GoodsIssuedItem extends AuditingEntity {
 
     private BigDecimal qty;
 
+    private BigDecimal price;
+
     private BigDecimal totalAmount;
 
 }

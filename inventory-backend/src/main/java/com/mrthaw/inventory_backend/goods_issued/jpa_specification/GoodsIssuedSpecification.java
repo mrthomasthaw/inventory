@@ -27,7 +27,11 @@ public class GoodsIssuedSpecification {
             if(CommonUtils.isValidString(searchDto.getGoodsIssuedNo()))
                 predicates.add(cb.like(root.get("goodsIssuedNo"), "%" + searchDto.getGoodsIssuedNo() + "%"));
 
+            if(searchDto.getFormStatus() != null)
+                predicates.add(cb.equal(root.get("formStatus"), searchDto.getFormStatus()));
 
+            if(CommonUtils.isValidString(searchDto.getReferenceFormNo()))
+                predicates.add(cb.like(root.get("referenceFormNo"), "%" + searchDto.getReferenceFormNo() + "%"));
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };

@@ -1,12 +1,15 @@
 package com.mrthaw.inventory_backend.sale_order.api;
 
 
+import com.mrthaw.inventory_backend.sale_order.dto.SaleOrderDetailResponseDto;
 import com.mrthaw.inventory_backend.sale_order.dto.SaleOrderResponseDto;
 import org.hibernate.LockMode;
 
 public interface SaleOrderApi {
 
-    SaleOrderResponseDto findBySONo(String formNo, LockMode lockMode);
+    Boolean isAllowProcess(String formNo);
 
-    SaleOrderResponseDto findById(Long id);
+    SaleOrderDetailResponseDto findBySONo(String formNo, LockMode lockMode);
+
+    SaleOrderDetailResponseDto findById(Long id);
 }

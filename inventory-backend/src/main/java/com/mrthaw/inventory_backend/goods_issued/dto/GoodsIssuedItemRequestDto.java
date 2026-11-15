@@ -31,6 +31,7 @@ public class GoodsIssuedItemRequestDto extends CommonItemListRequestDto {
                 .id(goodsIssuedItem.getId())
                 .itemId(goodsIssuedItem.getItem().getId())
                 .qty(goodsIssuedItem.getQty())
+                .price(goodsIssuedItem.getPrice())
                 .totalAmount(goodsIssuedItem.getTotalAmount())
                 .build();
     }

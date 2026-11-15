@@ -35,6 +35,8 @@ public class SaleOrderRequestItemDto extends CommonItemListRequestDto {
     @DecimalMin(value = "0.01")
     private BigDecimal totalAmount;
 
+    private BigDecimal remainingQty;
+
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;
@@ -44,6 +46,7 @@ public class SaleOrderRequestItemDto extends CommonItemListRequestDto {
                 .id(item.getId())
                 .itemId(item.getItem().getId())
                 .qty(item.getQty())
+                .remainingQty(item.getQty().subtract(item.getIssuedQty()))
                 .price(item.getPrice())
                 .totalAmount(item.getTotalAmount())
                 .createTime(item.getCreatedTime())

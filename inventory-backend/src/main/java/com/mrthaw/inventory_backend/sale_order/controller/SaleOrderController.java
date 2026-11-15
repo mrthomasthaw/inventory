@@ -2,13 +2,11 @@ package com.mrthaw.inventory_backend.sale_order.controller;
 
 import com.mrthaw.inventory_backend.common.response.ApiResponse;
 import com.mrthaw.inventory_backend.common.util.PageResult;
-import com.mrthaw.inventory_backend.sale_order.dto.SaleOrderCreateRequestDto;
-import com.mrthaw.inventory_backend.sale_order.dto.SaleOrderResponseDto;
-import com.mrthaw.inventory_backend.sale_order.dto.SaleOrderSearchRequestDto;
-import com.mrthaw.inventory_backend.sale_order.dto.SaleOrderUpdateRequestDto;
+import com.mrthaw.inventory_backend.sale_order.dto.*;
 import com.mrthaw.inventory_backend.sale_order.service.SaleOrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.LockMode;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,8 +22,13 @@ public class SaleOrderController {
 
 
     @GetMapping("/{id}")
-    public ApiResponse<SaleOrderResponseDto> getSaleOrder(@PathVariable Long id) {
+    public ApiResponse<SaleOrderDetailResponseDto> getSaleOrder(@PathVariable Long id) {
         return ApiResponse.success(saleOrderService.findById(id));
+    }
+
+    @GetMapping("/code/{saleOrderNo}")
+    public ApiResponse<SaleOrderDetailResponseDto> getSaleOrder(@PathVariable String saleOrderNo) {
+        return ApiResponse.success(saleOrderService.findBySONo(saleOrderNo, LockMode.NONE));
     }
 
     @PostMapping("/search")

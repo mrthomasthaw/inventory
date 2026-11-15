@@ -26,9 +26,9 @@ public class GoodsIssued extends BaseEntity {
 
     private LocalDate goodsIssuedDate;
 
-    private Long saleOrderId;
-
     private String referenceFormNo;
+
+    private Integer formStatus;
 
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)

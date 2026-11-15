@@ -3,6 +3,7 @@ package com.mrthaw.inventory_backend.goods_issued.controller;
 import com.mrthaw.inventory_backend.common.response.ApiResponse;
 import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.goods_issued.dto.GoodsIssuedCreateRequestDto;
+import com.mrthaw.inventory_backend.goods_issued.dto.GoodsIssuedDetailResponseDto;
 import com.mrthaw.inventory_backend.goods_issued.dto.GoodsIssuedResponseDto;
 import com.mrthaw.inventory_backend.goods_issued.dto.GoodsIssuedSearchRequestDto;
 import com.mrthaw.inventory_backend.goods_issued.service.GoodsIssuedService;
@@ -21,6 +22,10 @@ public class GoodsIssuedController {
 
     private final GoodsIssuedService goodsIssuedService;
 
+    @GetMapping("/{id}")
+    public ApiResponse<GoodsIssuedDetailResponseDto> getGoodsIssued(@PathVariable Long id){
+        return ApiResponse.success(goodsIssuedService.findById(id));
+    }
 
     @PostMapping("/search")
     public ApiResponse<PageResult<GoodsIssuedResponseDto>> searchGoodsIssueds(@RequestBody GoodsIssuedSearchRequestDto searchDto) {

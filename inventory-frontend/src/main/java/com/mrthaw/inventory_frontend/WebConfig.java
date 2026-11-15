@@ -45,5 +45,8 @@ public class WebConfig implements WebMvcConfigurer {
 
         registry.addViewController("/sale-orders")
                 .setViewName("index");
+
+        registry.addViewController("/goods-issueds")
+                .setViewName("index");
     }
 }

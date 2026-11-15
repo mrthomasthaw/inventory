@@ -100,6 +100,9 @@ public class SaleOrder extends BaseEntity {
     public void updateAllItemsIssuedQty(Map<Long, BigDecimal> itemQtyMap) {
         for(SaleOrderItem item : saleOrderItems) {
             BigDecimal qtyToAdd = itemQtyMap.get(item.getItem().getId());
+
+            if(qtyToAdd == null) continue;
+
             item.addIssuedQty(qtyToAdd);
         }
     }
@@ -110,12 +113,12 @@ public class SaleOrder extends BaseEntity {
            BigDecimal qty = item.getQty() == null ? BigDecimal.ZERO : item.getQty();
            BigDecimal issuedQty = item.getIssuedQty() == null ? BigDecimal.ZERO : item.getIssuedQty();
 
-           if(qty.subtract(issuedQty).compareTo(BigDecimal.ZERO) <= 0) { // if there is no remaining qty
-               return false;
+           if(qty.subtract(issuedQty).compareTo(BigDecimal.ZERO) > 0) { // if there is no remaining qty
+               return true;
            }
         }
         //remainingQty = qty - issued
 
-        return true;
+        return false;
     }
 }

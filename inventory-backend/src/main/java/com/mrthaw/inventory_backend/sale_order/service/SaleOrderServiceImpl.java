@@ -5,6 +5,7 @@ import com.mrthaw.inventory_backend.common.enum_constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.exception.InvalidFormStatusException;
 import com.mrthaw.inventory_backend.common.exception.ItemMismatchException;
+import com.mrthaw.inventory_backend.common.exception.ItemQtyExceedException;
 import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
 import com.mrthaw.inventory_backend.common.util.PageResult;
@@ -91,16 +92,16 @@ public class SaleOrderServiceImpl implements SaleOrderService {
     }
 
     @Override
-    public SaleOrderResponseDto findById(Long id) {
+    public SaleOrderDetailResponseDto findById(Long id) {
         return saleOrderRepo.findById(id)
-                .map(SaleOrderResponseDto::toDto)
+                .map(SaleOrderDetailResponseDto::toDto)
                 .orElseThrow(() -> new DataNotFoundException("Sale order not found"));
     }
 
     @Override
-    public SaleOrderResponseDto findBySONo(String formNo, LockMode lockMode) {
+    public SaleOrderDetailResponseDto findBySONo(String formNo, LockMode lockMode) {
         return saleOrderRepo.findBySaleOrderNo(formNo, lockMode)
-                .map(SaleOrderResponseDto::toDto)
+                .map(SaleOrderDetailResponseDto::toDto)
                 .orElseThrow(() -> new DataNotFoundException("Sale order not found"));
     }
 
@@ -116,12 +117,18 @@ public class SaleOrderServiceImpl implements SaleOrderService {
 
         System.out.println("Go ahead");
 
+        List<SaleOrderItem> saleOrderItemList = saleOrder.getAllItems();
         // check if the issued item list ids match with sale order item list
 
-        if(! checkItemMismatchBetweenSaleOrderItemList(event, saleOrder))
+        if(! checkItemMismatchBetweenSaleOrderItemList(event, saleOrderItemList))
             throw new ItemMismatchException("Goods issued item mismatch with sale order item list");
 
         // check if the issued item list ids match with sale order item list
+
+        // check if item qty greater than sale order item list
+        if(! checkItemQtyExceedThanSaleOrderItemList(event, saleOrderItemList))
+            throw new ItemQtyExceedException("Goods issued item qty exceed than sale order item qty");
+        // check if item qty greater than sale order item list
 
         //Update issued qty
 
@@ -132,17 +139,42 @@ public class SaleOrderServiceImpl implements SaleOrderService {
         saleOrder.updateAllItemsIssuedQty(itemQtyMap);
         //Update issued qty
 
+        //update sale order item qty (issued qty)
+        //update sale order form status
+
         if(saleOrder.hasRemainingQty())
             saleOrder.setFormStatus(FormStatus.PROCESSING.getCode());
         else
             saleOrder.setFormStatus(FormStatus.COMPLETE.getCode());
 
-        //update sale order item qty (issued qty)
-        //update sale order form status
+
     }
 
-    private boolean checkItemMismatchBetweenSaleOrderItemList(GoodsIssuedSubmitEvent event, SaleOrder saleOrder) {
-        List<SaleOrderItem> saleOrderItemList = saleOrder.getAllItems();
+    private boolean checkItemQtyExceedThanSaleOrderItemList(GoodsIssuedSubmitEvent event, List<SaleOrderItem> saleOrderItemList) {
+
+        Map<Long, BigDecimal> itemQtyMap = saleOrderItemList
+                .stream()
+                .collect(Collectors.toMap((k -> k.getItem().getId()),
+                        v ->
+                                v.getQty().subtract(v.getIssuedQty() == null ?
+                                        BigDecimal.ZERO : v.getIssuedQty())));
+
+
+        for(GoodsIssuedEventItem eventItem : event.itemList()) {
+            BigDecimal remainingQty = itemQtyMap.get(eventItem.itemId());
+            BigDecimal issuedQty = eventItem.qty();
+
+            if(remainingQty == null || issuedQty == null) continue;
+
+            if(issuedQty.compareTo(remainingQty) > 0)
+                return false;
+        }
+
+        return true;
+    }
+
+    private boolean checkItemMismatchBetweenSaleOrderItemList(GoodsIssuedSubmitEvent event, List<SaleOrderItem> saleOrderItemList) {
+
         Set<Long> itemIdSet = saleOrderItemList.stream()
                 .map(i -> i.getItem().getId())
                 .collect(Collectors.toSet());

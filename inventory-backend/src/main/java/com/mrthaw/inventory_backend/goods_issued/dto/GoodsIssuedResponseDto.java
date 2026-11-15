@@ -1,5 +1,6 @@
 package com.mrthaw.inventory_backend.goods_issued.dto;
 
+import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
 import com.mrthaw.inventory_backend.common.validator.UniqueItemList;
 import com.mrthaw.inventory_backend.goods_issued.entity.GoodsIssued;
 import lombok.AllArgsConstructor;
@@ -33,6 +34,8 @@ public class GoodsIssuedResponseDto {
 
     private String referenceFormNo;
 
+    private FormStatus formStatus;
+
 
     public static GoodsIssuedResponseDto toDto(GoodsIssued goodsIssued) {
         return GoodsIssuedResponseDto.builder()
@@ -42,6 +45,8 @@ public class GoodsIssuedResponseDto {
                 .referenceFormNo(goodsIssued.getReferenceFormNo())
                 .createdTime(goodsIssued.getCreatedTime())
                 .updatedTime(goodsIssued.getUpdatedTime())
+                .formStatus(FormStatus.getByCode(goodsIssued.getFormStatus())
+                        .orElse(null))
                 .build();
     }
 }
