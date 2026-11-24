@@ -212,7 +212,7 @@ const PurchaseOrderView = {
                         </div>
 
                         <!-- Item Search & Press Enter Input -->
-                        <div class="relative flex-1 max-w-lg sm:ml-auto" ref="itemSearchContainer">
+                        <div v-if="form.showSaveBtn" class="relative flex-1 max-w-lg sm:ml-auto" ref="itemSearchContainer">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -293,7 +293,7 @@ const PurchaseOrderView = {
                                     <th class="p-3 w-36">Discount</th>
                                     <th class="p-3 w-40">Total Amount</th>
                                     <th class="p-3 w-60">Remark</th>
-                                    <th class="p-3 pr-4 w-24 text-right">Action</th>
+                                    <th v-if="form.showSaveBtn" class="p-3 pr-4 w-24 text-right">Action</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">
@@ -321,6 +321,7 @@ const PurchaseOrderView = {
                                     <!-- Unit Selection -->
                                     <td class="p-3">
                                         <select v-model="row.unitId" required
+                                                :disabled="!form.showSaveBtn"
                                                 class="w-full px-3 py-1.5 border border-gray-300 rounded-lg bg-white text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
                                             <option v-for="u in availableUnits" :key="u.id" :value="u.id">{{ u.name }}</option>
                                         </select>
@@ -329,6 +330,7 @@ const PurchaseOrderView = {
                                     <!-- Price -->
                                     <td class="p-3">
                                         <input type="number" step="0.01" min="0" v-model.number="row.price" required
+                                               :disabled="!form.showSaveBtn"
                                                class="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"
                                                placeholder="0.00">
                                     </td>
@@ -336,12 +338,14 @@ const PurchaseOrderView = {
                                     <!-- Quantity -->
                                     <td class="p-3">
                                         <input type="number" step="0.01" min="0.01" v-model.number="row.qty" required
+                                               :disabled="!form.showSaveBtn"
                                                class="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"
                                                placeholder="1.00">
                                     </td>
                                     
                                     <td class="p-3">
                                         <input type="text" v-model="row.discountRate"
+                                                :disabled="!form.showSaveBtn"
                                                 class="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"
                                                 placeholder="">
                                     </td>
@@ -356,13 +360,14 @@ const PurchaseOrderView = {
 
                                     <td class="p-3">
                                         <textarea type="text" v-model="row.remark"
+                                                :disabled="!form.showSaveBtn"
                                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"
                                                 placeholder=""  rows="1">
                                         </textarea>
                                     </td>
                                     
                                     <!-- Remove Action -->
-                                    <td class="p-3 pr-4 text-right">
+                                    <td v-if="form.showSaveBtn" class="p-3 pr-4 text-right">
                                         <button type="button" @click="removeItemRow(index)" 
                                                 class="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-medium px-2.5 py-1.5 rounded-md transition border border-red-200">
                                             🗑️ Remove
