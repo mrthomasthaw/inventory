@@ -31,23 +31,10 @@ public class PurchaseOrderResponseDto {
 
     private BigDecimal totalQty;
 
+    private String discountRate;
+
     private LocalDateTime createdTime;
 
     private LocalDateTime updatedTime;
 
-    public static PurchaseOrderResponseDto toDto(PurchaseOrder entity) {
-
-        return PurchaseOrderResponseDto.builder()
-                .id(entity.getId())
-                .purchaseDate(entity.getPurchaseDate())
-                .purchaseOrderNo(entity.getPurchaseOrderNo())
-                .supplierName(entity.getSupplier() != null ? entity.getSupplier().getName(): null)
-                .formStatus(FormStatus.getByCode(entity.getFormStatus())
-                        .orElse(null))
-                .totalQty(entity.getTotalQty())
-                .totalAmount(entity.getTotalAmount())
-                .createdTime(entity.getCreatedTime())
-                .updatedTime(entity.getUpdatedTime())
-                .build();
-    }
 }

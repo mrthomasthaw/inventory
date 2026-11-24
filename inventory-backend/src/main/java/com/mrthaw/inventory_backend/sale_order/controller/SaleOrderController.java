@@ -15,7 +15,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/sale-orders")
-@CrossOrigin(origins = "http://localhost:8080")
+@CrossOrigin(origins = "${front-end.server-address}")
 public class SaleOrderController {
 
     private final SaleOrderService saleOrderService;

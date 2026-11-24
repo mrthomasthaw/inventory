@@ -13,7 +13,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/goods-receiveds")
-@CrossOrigin(origins = "http://localhost:8080")
+@CrossOrigin(origins = "${front-end.server-address}")
 public class GoodsReceivedController {
 
     private final GoodsReceivedService goodsReceivedService;

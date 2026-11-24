@@ -1,10 +1,11 @@
 package com.mrthaw.inventory_backend.purchase_order.entity;
 
-import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
 import com.mrthaw.inventory_backend.common.entity.BaseEntity;
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
+import com.mrthaw.inventory_backend.common.util.CommonUtils;
 import com.mrthaw.inventory_backend.master_data.business_partner.entity.BusinessPartner;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
+import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
 import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderItemRequestDto;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
@@ -38,10 +39,20 @@ public class PurchaseOrder extends BaseEntity {
     private BusinessPartner supplier;
 
     @DecimalMin(value = "0.01")
+    @Column(scale = 4)
     private BigDecimal totalQty;
 
     @DecimalMin(value = "0.01")
+    @Column(scale = 4)
     private BigDecimal totalAmount;
+
+    @Builder.Default
+    @Column(scale = 4)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
+    private String discountRate;
+
+    private String remark;
 
     @Builder.Default // For creating a class through builder, it won't initialize the field, so you add this annotation.
                     // when you ignore this list in builder, you tell the lombok to initialize with default value without initializing null
@@ -55,16 +66,9 @@ public class PurchaseOrder extends BaseEntity {
         this.id = id;
     }
 
-    public void addItem(PurchaseOrderItemRequestDto itemDto) {
+    public void addItem(PurchaseOrderItem item) {
 
-        PurchaseOrderItem item = PurchaseOrderItem.builder()
-                .item(new Item(itemDto.getItemId()))
-                .price(itemDto.getPrice())
-                .qty(itemDto.getQty())
-                .receivedQty(BigDecimal.ZERO)
-                .totalAmount(itemDto.getPrice().multiply(itemDto.getQty()))
-                .purchaseOrder(this)
-                .build();
+        item.setPurchaseOrder(this);
 
         purchaseOrderItems.add(item);
 
@@ -80,13 +84,17 @@ public class PurchaseOrder extends BaseEntity {
                 .map(PurchaseOrderItem::getTotalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        this.discountAmount = CommonUtils.parseDiscount(this.totalAmount, this.discountRate);
+
+        this.totalAmount = this.totalAmount.subtract(this.discountAmount);
     }
 
-    public void addAllItems(List<PurchaseOrderItemRequestDto> itemList) {
+
+    public void addAllItems(List<PurchaseOrderItem> itemList) {
         itemList.forEach(this::addItem);
     }
 
-    public void updateAllItems(List<PurchaseOrderItemRequestDto> itemList) {
+    public void updateAllItems(List<PurchaseOrderItem> itemList) {
         purchaseOrderItems.clear();
 
         addAllItems(itemList);

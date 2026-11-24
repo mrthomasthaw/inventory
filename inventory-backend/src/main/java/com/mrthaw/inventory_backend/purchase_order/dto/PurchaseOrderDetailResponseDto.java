@@ -33,34 +33,18 @@ public class PurchaseOrderDetailResponseDto {
 
     private BigDecimal totalQty;
 
+    private String discountRate;
+
     private LocalDateTime createdTime;
 
     private LocalDateTime updatedTime;
 
     private List<PurchaseOrderItemRequestDto> itemList = new ArrayList<>();
 
+    private String remark;
+
     private boolean validToProcess;
 
-    public static PurchaseOrderDetailResponseDto toDto(PurchaseOrder entity) {
-
-        return PurchaseOrderDetailResponseDto.builder()
-                .id(entity.getId())
-                .purchaseDate(entity.getPurchaseDate())
-                .purchaseOrderNo(entity.getPurchaseOrderNo())
-                .supplierId(entity.getSupplier() != null ? entity.getSupplier().getId() : null)
-                .formStatus(FormStatus.getByCode(entity.getFormStatus())
-                        .orElse(null))
-                .totalQty(entity.getTotalQty())
-                .totalAmount(entity.getTotalAmount())
-                .createdTime(entity.getCreatedTime())
-                .updatedTime(entity.getUpdatedTime())
-                .itemList(entity.getItems()
-                        .stream()
-                        .map(PurchaseOrderItemRequestDto::toDto)
-                        .toList())
-                .validToProcess(entity.isValidToProcess())
-                .build();
-    }
-
+    private boolean submitted;
 
 }

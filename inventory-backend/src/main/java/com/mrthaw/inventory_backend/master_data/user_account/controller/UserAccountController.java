@@ -19,7 +19,7 @@ import java.util.Map;
 @RequestMapping("/api/v1/user-accounts")
 @RestController
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:8080")
+@CrossOrigin(origins = "${front-end.server-address}")
 public class UserAccountController {
 
     private final UserAccountService userAccountService;

@@ -4,6 +4,7 @@ import com.mrthaw.inventory_backend.common.validator.UniqueItemList;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -24,6 +25,14 @@ public class PurchaseOrderCreateRequestDto {
 
     @NotNull(message = "Supplier is required")
     private Long supplierId;
+
+    @Pattern(regexp = "^(?!0+(?:\\.0+)?%?$)[0-9]+(?:\\.[0-9]+)?%?$",
+        message = "Invalid discount value")
+    private String discountRate;
+
+    private String remark;
+
+    private boolean formSubmit;
 
     @Valid
     @NotEmpty(message = "Purchase order item is required")

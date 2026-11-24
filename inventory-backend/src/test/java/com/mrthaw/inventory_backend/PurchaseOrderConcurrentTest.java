@@ -50,7 +50,7 @@ public class PurchaseOrderConcurrentTest {
                                 .build();
 
                         log.info("Submitting {}", Thread.currentThread().getName());
-                        return purchaseOrderService.createPurchaseOrder(requestDto, requestId);
+                        return purchaseOrderService.createPurchaseOrder(requestDto, requestId) + "";
                     })
             );
         }

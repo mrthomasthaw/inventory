@@ -17,7 +17,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/business-partners")
-@CrossOrigin(origins = "http://localhost:8080")
+@CrossOrigin(origins = "${front-end.server-address}")
 @RequiredArgsConstructor
 public class BusinessPartnerController {
 

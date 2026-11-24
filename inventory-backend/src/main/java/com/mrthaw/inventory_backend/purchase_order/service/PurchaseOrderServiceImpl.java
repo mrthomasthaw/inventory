@@ -1,18 +1,22 @@
 package com.mrthaw.inventory_backend.purchase_order.service;
 
-import com.mrthaw.inventory_backend.common.dto.CommonItemListRequestDto;
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
 import com.mrthaw.inventory_backend.common.enum_constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.exception.InvalidFormStatusException;
 import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
+import com.mrthaw.inventory_backend.common.util.CommonUtils;
 import com.mrthaw.inventory_backend.common.util.PageResult;
 
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
 import com.mrthaw.inventory_backend.master_data.business_partner.entity.BusinessPartner;
+import com.mrthaw.inventory_backend.master_data.item.entity.Item;
+import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
 import com.mrthaw.inventory_backend.purchase_order.dto.*;
 import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrder;
+import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrderItem;
 import com.mrthaw.inventory_backend.purchase_order.jpa_specification.PurchaseOrderSpecification;
+import com.mrthaw.inventory_backend.purchase_order.mapper.PurchaseOrderMapper;
 import com.mrthaw.inventory_backend.purchase_order.repo.PurchaseOrderRepo;
 import jakarta.persistence.LockModeType;
 import jakarta.validation.Valid;
@@ -42,39 +46,64 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     @Override
     public PageResult<PurchaseOrderResponseDto> searchPurchaseOrders(PurchaseOrderSearchRequestDto searchRequestDto) {
         return PageResult.toPageResult(purchaseOrderRepo.findAll(PurchaseOrderSpecification.createSearchSpecification(searchRequestDto),
-                PageResult.createPageable(searchRequestDto, Sort.by("id").descending())), PurchaseOrderResponseDto::toDto);
+                PageResult.createPageable(searchRequestDto, Sort.by("id").descending())), PurchaseOrderMapper::toDto);
     }
 
     @Override
-    public String createPurchaseOrder(@Valid PurchaseOrderCreateRequestDto createRequestDto, String requestId) {
+    public Long createPurchaseOrder(@Valid PurchaseOrderCreateRequestDto createRequestDto, String requestId) {
 
         log.info("{}.....start...createPurchaseOrder....", Thread.currentThread().getName());
 
         PurchaseOrder purchaseOrder = PurchaseOrder.builder()
-                .purchaseOrderNo(formNoSequenceService.generateNextFormNo(FormType.PURCHASE_ORDER.getCode()))
                 .purchaseDate(createRequestDto.getPurchaseDate())
-                .formStatus(FormStatus.READY_TO_PROCESS.getCode())
                 .supplier(new BusinessPartner(createRequestDto.getSupplierId()))
-                //.idempotentKey(requestId)
+                .remark(createRequestDto.getRemark())
+                .discountRate(createRequestDto.getDiscountRate())
+                .idempotentKey(requestId)
                 .build();
 
-        log.info("{}.....generated form no.... {}", Thread.currentThread().getName(), purchaseOrder.getPurchaseOrderNo());
+        if(createRequestDto.isFormSubmit()) {
+            purchaseOrder.setPurchaseOrderNo(formNoSequenceService.generateNextFormNo(FormType.PURCHASE_ORDER.getCode()));
+            purchaseOrder.setFormStatus(FormStatus.READY_TO_PROCESS.getCode());
+
+            log.info("{}.....generated form no.... {}", Thread.currentThread().getName(), purchaseOrder.getPurchaseOrderNo());
+        }
+        else {
+            purchaseOrder.setFormStatus(FormStatus.DRAFT.getCode());
+        }
+
+
         purchaseOrderRepo.save(purchaseOrder);
 
-        purchaseOrder.addAllItems(createRequestDto.getItemList());
+        purchaseOrder.addAllItems(
+                createRequestDto.getItemList()
+                        .stream()
+                        .map(PurchaseOrderMapper::toPurchaseOrderItem)
+                        .toList()
+        );
 
         log.info("{}.....end...createPurchaseOrder....", Thread.currentThread().getName());
 
-        return purchaseOrder.getPurchaseOrderNo();
+        return purchaseOrder.getId();
     }
 
     @Override
-    public void updatePurchaseOrder(PurchaseOrderUpdateRequestDto updateRequestDto) {
+    public void updatePurchaseOrder(@Valid PurchaseOrderUpdateRequestDto updateRequestDto) {
         PurchaseOrder purchaseOrder = purchaseOrderRepo.findById(updateRequestDto.getId())
                 .orElseThrow(() -> new DataNotFoundException("Purchase order not found"));
 
+
         if(! purchaseOrder.getFormStatus().equals(FormStatus.DRAFT.getCode()))
             throw new InvalidFormStatusException("Current form status is " + FormStatus.getDescByCode(purchaseOrder.getFormStatus()));
+
+
+        purchaseOrder.setDiscountRate(updateRequestDto.getDiscountRate());
+        purchaseOrder.setRemark(updateRequestDto.getRemark());
+
+        if(updateRequestDto.isFormSubmit()) {
+            purchaseOrder.setPurchaseOrderNo(formNoSequenceService.generateNextFormNo(FormType.PURCHASE_ORDER.getCode()));
+            purchaseOrder.setFormStatus(FormStatus.READY_TO_PROCESS.getCode());
+        }
 
         if(updateRequestDto.getPurchaseDate() != null) {
             purchaseOrder.setPurchaseDate(updateRequestDto.getPurchaseDate());
@@ -85,23 +114,26 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         }
 
         if(! updateRequestDto.getItemList().isEmpty()) {
-            purchaseOrder.updateAllItems(updateRequestDto.getItemList());
+            purchaseOrder.updateAllItems(
+                    updateRequestDto.getItemList()
+                            .stream()
+                            .map(PurchaseOrderMapper::toPurchaseOrderItem)
+                            .toList()
+            );
         }
-
-        purchaseOrderRepo.save(purchaseOrder);
     }
 
     @Override
     public PurchaseOrderDetailResponseDto findById(Long purchaseOrderId) {
         return purchaseOrderRepo.findById(purchaseOrderId)
-                .map(PurchaseOrderDetailResponseDto::toDto)
+                .map(PurchaseOrderMapper::toDetailDto)
                 .orElseThrow(() -> new DataNotFoundException("Purchase order not found"));
     }
 
     @Override
     public PurchaseOrderDetailResponseDto findById(Long purchaseOrderId, LockModeType lockModeType) {
         return purchaseOrderRepo.findByIdForUpdate(purchaseOrderId, lockModeType)
-                .map(PurchaseOrderDetailResponseDto::toDto)
+                .map(PurchaseOrderMapper::toDetailDto)
                 .orElseThrow(() -> new DataNotFoundException("Purchase order not found"));
     }
 

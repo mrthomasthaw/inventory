@@ -3,8 +3,10 @@ package com.mrthaw.inventory_backend.purchase_order.dto;
 import com.mrthaw.inventory_backend.common.validator.UniqueItemList;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +20,15 @@ public class PurchaseOrderUpdateRequestDto {
     private LocalDate purchaseDate;
 
     private Long supplierId;
+
+    @Pattern(regexp = "^(?!0+(?:\\.0+)?%?$)[0-9]+(?:\\.[0-9]+)?%?$",
+            message = "Invalid discount value")
+    private String discountRate;
+
+    private String remark;
+
+    private boolean formSubmit;
+
 
     @Valid
     @UniqueItemList(message = "Duplicate item list")

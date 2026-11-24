@@ -15,7 +15,7 @@ public interface PurchaseOrderService {
 
     PageResult<PurchaseOrderResponseDto> searchPurchaseOrders(PurchaseOrderSearchRequestDto searchRequestDto);
 
-    String createPurchaseOrder(@Valid PurchaseOrderCreateRequestDto createRequestDto, String requestId);
+    Long createPurchaseOrder(@Valid PurchaseOrderCreateRequestDto createRequestDto, String requestId);
 
     void updatePurchaseOrder(@Valid PurchaseOrderUpdateRequestDto updateRequestDto);
 
