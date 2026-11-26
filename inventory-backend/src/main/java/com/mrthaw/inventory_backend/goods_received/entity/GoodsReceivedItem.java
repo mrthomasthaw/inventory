@@ -1,6 +1,7 @@
 package com.mrthaw.inventory_backend.goods_received.entity;
 
 import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
+import com.mrthaw.inventory_backend.master_data.batch.entity.Batch;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
@@ -28,6 +29,16 @@ public class GoodsReceivedItem extends AuditingEntity {
     @ManyToOne
     private GoodsReceived goodsReceived;
 
+    @ManyToOne
+    private Batch batch;
+
     @DecimalMin(value = "0.01")
     private BigDecimal qty;
+
+    private String remark;
+
+
+    void setGoodsReceived(GoodsReceived goodsReceived) {
+        this.goodsReceived = goodsReceived;
+    }
 }

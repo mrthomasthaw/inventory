@@ -25,18 +25,16 @@ public class GoodsReceivedResponseDto {
 
     private Long purchaseOrderId;
 
+    private String referenceFormNo;
+
     private FormStatus formStatus;
 
-    public static GoodsReceivedResponseDto toDto(GoodsReceived entity) {
-        return GoodsReceivedResponseDto.builder()
-                .id(entity.getId())
-                .goodsReceivedNo(entity.getGoodsReceivedNo())
-                .goodsReceivedDate(entity.getGoodsReceivedDate())
-                .purchaseOrderId(entity.getPurchaseOrderId())
-                .formStatus(FormStatus.getByCode(entity.getFormStatus())
-                        .orElse(null))
-                .build();
-    }
+    private String businessLocation;
+
+    private Long businessLocationId;
+
+    private String remark;
+
 
     @Override
     public String toString() {

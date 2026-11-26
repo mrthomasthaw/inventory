@@ -1,11 +1,11 @@
 package com.mrthaw.inventory_backend.master_data.batch.entity;
 
 import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.mrthaw.inventory_backend.master_data.item.entity.Item;
+import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.LocalDate;
 
 @Entity
 @Getter
@@ -19,9 +19,14 @@ public class Batch extends AuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name;
+    private String batchNo;
 
-    private String code;
+    private LocalDate expiryDate;
 
-    private Integer status;
+    @ManyToOne
+    private Item item;
+
+    public Batch(Long id) {
+        this.id = id;
+    }
 }

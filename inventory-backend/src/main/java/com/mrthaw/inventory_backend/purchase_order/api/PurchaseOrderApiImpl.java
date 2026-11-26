@@ -30,4 +30,9 @@ public class PurchaseOrderApiImpl implements PurchaseOrderApi {
     public PurchaseOrderDetailResponseDto findById(Long purchaseOrderId, LockModeType lockModeType) throws DataNotFoundException {
         return purchaseOrderService.findById(purchaseOrderId, lockModeType);
     }
+
+    @Override
+    public PurchaseOrderDetailResponseDto findByPONo(String purchaseOrderNo) {
+        return purchaseOrderService.findByPONo(purchaseOrderNo);
+    }
 }

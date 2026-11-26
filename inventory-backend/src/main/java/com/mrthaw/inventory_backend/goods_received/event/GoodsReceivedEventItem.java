@@ -6,9 +6,11 @@ import java.math.BigDecimal;
 
 public record GoodsReceivedEventItem(
         Long itemId,
+        Long batchId,
         BigDecimal qty
 ) {
     public static GoodsReceivedEventItem toEventItem(GoodsReceivedItem item) {
-        return new GoodsReceivedEventItem(item.getItem().getId(), item.getQty());
+        return new GoodsReceivedEventItem(item.getItem().getId(), item.getBatch() != null ?
+                item.getBatch().getId() : null, item.getQty());
     }
 }

@@ -1,7 +1,7 @@
 package com.mrthaw.inventory_backend.purchase_order.event;
 
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedCreatedEvent;
+import com.mrthaw.inventory_backend.common.util.CommonUtils;
+import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedSubmittedEvent;
 import com.mrthaw.inventory_backend.purchase_order.service.PurchaseOrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,9 +16,12 @@ public class PurchaseOrderEventListener {
     private final PurchaseOrderService purchaseOrderService;
 
     @EventListener
-    public void handleGoodsReceivedCreateEvent(GoodsReceivedCreatedEvent event) {
-        log.info("PurchaseOrderEventListener handleGoodsReceivedCreateEvent");
+    public void handleGoodsReceivedSubmittedEvent(GoodsReceivedSubmittedEvent event) {
+        log.info("PurchaseOrderEventListener handleGoodsReceivedSubmittedEvent " + Thread.currentThread().getName());
 
-        purchaseOrderService.updatePurchaseOrderOnGoodsReceived(event.purchaseOrderId(), event.itemList());
+        if(! CommonUtils.isValidString(event.referenceFormNo()))
+            return;
+
+        purchaseOrderService.updatePurchaseOrderOnGRNSubmit(event.referenceFormNo(), event.itemList(), event.grnFormStatus());
     }
 }

@@ -18,18 +18,7 @@ public class GoodsReceivedItemRequestDto extends CommonItemListRequestDto {
 
     private Long id;
 
-//    @NotNull(message = "Item is required")
-//    private Long itemId;
+    private Long batchId;
 
-//    @NotNull(message = "Qty is required")
-//    @DecimalMin(value = "0.01")
-//    private BigDecimal qty;
-
-    public static GoodsReceivedItemRequestDto toDto(GoodsReceivedItem item) {
-        return GoodsReceivedItemRequestDto.builder()
-                .id(item.getId())
-                .itemId(item.getItem().getId())
-                .qty(item.getQty())
-                .build();
-    }
+    private String remark;
 }

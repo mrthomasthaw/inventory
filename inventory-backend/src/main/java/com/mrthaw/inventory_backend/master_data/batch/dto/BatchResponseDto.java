@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Getter
@@ -19,25 +20,15 @@ public class BatchResponseDto {
 
     private Integer no;
 
-    private String name;
+    private String batchNo;
 
-    private String code;
+    private String itemName;
 
-    private RecordStatus status;
+    private String itemCode;
+
+    private LocalDate expiryDate;
 
     private LocalDateTime createdTime;
 
     private LocalDateTime updatedTime;
-
-    public static BatchResponseDto toDto(Batch entity) {
-        return BatchResponseDto.builder()
-                .id(entity.getId())
-                .code(entity.getCode())
-                .name(entity.getName())
-                .status(RecordStatus.getByCode(entity.getStatus())
-                        .orElse(null))
-                .createdTime(entity.getCreatedTime())
-                .updatedTime(entity.getUpdatedTime())
-                .build();
-    }
 }

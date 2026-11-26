@@ -10,6 +10,7 @@ import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.goods_received.dto.GoodsReceivedResponseDto;
 import com.mrthaw.inventory_backend.goods_received.dto.GoodsReceivedSearchRequestDto;
 import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceived;
+import com.mrthaw.inventory_backend.goods_received.mapper.GoodsReceivedMapper;
 import com.mrthaw.inventory_backend.goods_received.repo.GoodsReceivedRepo;
 import com.mrthaw.inventory_backend.goods_received.service.GoodsReceivedService;
 import org.assertj.core.api.Assertions;
@@ -77,7 +78,7 @@ public class GoodsReceivedIntegrationTest {
             GoodsReceived goodsReceived = GoodsReceived.builder()
                     .goodsReceivedNo(formNoSequenceService.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()))
                     .goodsReceivedDate(dates[index])
-                    .purchaseOrderId(1L)
+                    .referenceFormNo("xxx")
                     .formStatus(FormStatus.READY_TO_PROCESS.getCode())
                     .build();
 
@@ -91,7 +92,7 @@ public class GoodsReceivedIntegrationTest {
         System.out.println(".......Show All...............");
         goodsReceivedRepo.findAll()
                                 .stream()
-                                .map(GoodsReceivedResponseDto::toDto)
+                                .map(GoodsReceivedMapper::toDto)
                                 .forEach(System.out::println);
 
         System.out.println(".......Show All...............");

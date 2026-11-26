@@ -1,8 +1,7 @@
 package com.mrthaw.inventory_backend.goods_received.entity;
 
 import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
-import com.mrthaw.inventory_backend.goods_received.dto.GoodsReceivedItemRequestDto;
-import com.mrthaw.inventory_backend.master_data.item.entity.Item;
+import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -29,10 +28,12 @@ public class GoodsReceived extends AuditingEntity {
 
     private LocalDate goodsReceivedDate;
 
-    @Column(nullable = false)
-    private Long purchaseOrderId;
+    private String referenceFormNo;
 
     private Integer formStatus;
+
+    @ManyToOne
+    private BusinessLocation businessLocation;
 
     @Version
     private Long version;
@@ -43,23 +44,20 @@ public class GoodsReceived extends AuditingEntity {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "goodsReceived")
     private List<GoodsReceivedItem> goodsReceivedItems = new ArrayList<>(); // Note this initialization will be skipped if you don't put @Builder.Default resulting in null
 
-    public void addItem(GoodsReceivedItemRequestDto itemDto) {
+    private String remark;
 
-        GoodsReceivedItem item = GoodsReceivedItem.builder()
-                .item(new Item(itemDto.getItemId()))
-                .qty(itemDto.getQty())
-                .goodsReceived(this)
-                .build();
+    public void addItem(GoodsReceivedItem item) {
+        item.setGoodsReceived(this);
 
         goodsReceivedItems.add(item);
     }
 
 
-    public void addAllItems(List<GoodsReceivedItemRequestDto> itemList) {
+    public void addAllItems(List<GoodsReceivedItem> itemList) {
         itemList.forEach(this::addItem);
     }
 
-    public void updateAllItems(List<GoodsReceivedItemRequestDto> itemList) {
+    public void updateAllItems(List<GoodsReceivedItem> itemList) {
         goodsReceivedItems.clear();
 
         addAllItems(itemList);

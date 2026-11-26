@@ -17,8 +17,14 @@ public class GoodsReceivedCreateRequestDto {
     @NotNull(message = "Goods Received Date is required")
     private LocalDate goodsReceivedDate;
 
-    @NotNull(message = "Purchase Order is required")
-    private Long purchaseOrderId;
+    private String purchaseOrderNo;
+
+    @NotNull(message = "Business location is required")
+    private Long businessLocationId;
+
+    private String remark;
+
+    private boolean formSubmit;
 
     @Valid
     @NotEmpty(message = "Goods Received List is required")

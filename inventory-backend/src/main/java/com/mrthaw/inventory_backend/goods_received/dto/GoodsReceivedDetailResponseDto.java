@@ -1,7 +1,6 @@
 package com.mrthaw.inventory_backend.goods_received.dto;
 
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceived;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -23,24 +22,18 @@ public class GoodsReceivedDetailResponseDto {
 
     private LocalDate goodsReceivedDate;
 
-    private Long purchaseOrderId;
+    private String referenceFormNo;
 
     private FormStatus formStatus;
 
+    private Long businessLocationId;
+
+    private String businessLocation;
+
+    private boolean editable;
+
+    private String remark;
+
     private List<GoodsReceivedItemRequestDto> itemList = new ArrayList<>();
 
-    public static GoodsReceivedDetailResponseDto toDto(GoodsReceived entity) {
-        return GoodsReceivedDetailResponseDto.builder()
-                .id(entity.getId())
-                .goodsReceivedDate(entity.getGoodsReceivedDate())
-                .goodsReceivedNo(entity.getGoodsReceivedNo())
-                .purchaseOrderId(entity.getPurchaseOrderId())
-                .formStatus(FormStatus.getByCode(entity.getFormStatus())
-                        .orElse(null))
-                .itemList(entity.getItems()
-                        .stream()
-                        .map(GoodsReceivedItemRequestDto::toDto)
-                        .toList())
-                .build();
-    }
 }

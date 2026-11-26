@@ -27,6 +27,8 @@ public class ItemResponseDto {
 
     private String unit;
 
+    private boolean batchItem;
+
     public static ItemResponseDto toDto(Item entity) {
         return ItemResponseDto.builder()
                 .id(entity.getId())
@@ -36,6 +38,7 @@ public class ItemResponseDto {
                         .orElse(null))
                 .description(entity.getDescription())
                 .mainCategory(entity.getMainCategory() != null ? entity.getMainCategory().getName() : null)
+                .batchItem(entity.getMainCategory() != null ? entity.getMainCategory().isBatchItem() : null)
                 .unit(entity.getUnit() != null ? entity.getUnit().getName() : null)
                 .build();
 

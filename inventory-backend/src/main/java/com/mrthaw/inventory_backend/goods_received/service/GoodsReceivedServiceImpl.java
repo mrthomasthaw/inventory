@@ -12,17 +12,19 @@ import com.mrthaw.inventory_backend.common.util.CommonUtils;
 import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.goods_received.dto.*;
 import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceived;
-import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedCreatedEvent;
+
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
+import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedSubmittedEvent;
 import com.mrthaw.inventory_backend.goods_received.jpa_specification.GoodsReceivedSpecification;
+import com.mrthaw.inventory_backend.goods_received.mapper.GoodsReceivedMapper;
 import com.mrthaw.inventory_backend.goods_received.repo.GoodsReceivedRepo;
+import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
+
 import com.mrthaw.inventory_backend.purchase_order.api.PurchaseOrderApi;
 import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderDetailResponseDto;
 
 import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderItemRequestDto;
-import jakarta.persistence.LockModeType;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -48,10 +50,11 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
+
     @Override
     public GoodsReceivedDetailResponseDto findById(Long goodsReceivedId) {
         return goodsReceivedRepo.findById(goodsReceivedId)
-                .map(GoodsReceivedDetailResponseDto::toDto)
+                .map(GoodsReceivedMapper::toDetailDto)
                 .orElseThrow(() -> new DataNotFoundException("Goods Received not found"));
     }
 
@@ -59,47 +62,86 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
     public PageResult<GoodsReceivedResponseDto> searchGoodsReceiveds(GoodsReceivedSearchRequestDto searchRequestDto) {
         return PageResult.toPageResult(goodsReceivedRepo.findAll(GoodsReceivedSpecification.createSearchSpecification(searchRequestDto),
                         PageResult.createPageable(searchRequestDto, Sort.by("id").descending())),
-                        GoodsReceivedResponseDto::toDto);
+                        GoodsReceivedMapper::toDto);
     }
 
     @Override
     public Long createGoodsReceived(GoodsReceivedCreateRequestDto createRequestDto) {
 
-        PurchaseOrderDetailResponseDto purchaseOrderResponseDto = purchaseOrderApi.findById(createRequestDto.getPurchaseOrderId());
-
-        if (! purchaseOrderResponseDto.isValidToProcess())
-            throw new InvalidFormStatusException("Current form status is" + FormStatus.getDescByCode(purchaseOrderResponseDto.getFormStatus().getCode()));
-
         GoodsReceived goodsReceived = GoodsReceived.builder()
-                .purchaseOrderId(purchaseOrderResponseDto.getId())
                 .goodsReceivedDate(createRequestDto.getGoodsReceivedDate())
-                .goodsReceivedNo(formNoSequenceService.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()))
-                .formStatus(FormStatus.READY_TO_PROCESS.getCode())
+                .businessLocation(new BusinessLocation(createRequestDto.getBusinessLocationId()))
+                .remark(createRequestDto.getRemark())
                 .build();
 
+        if(CommonUtils.isValidString(createRequestDto.getPurchaseOrderNo()))
+        {
+            PurchaseOrderDetailResponseDto purchaseOrderResponseDto = purchaseOrderApi.findByPONo(createRequestDto.getPurchaseOrderNo());
 
-        goodsReceivedRepo.save(goodsReceived);
+            if (! purchaseOrderResponseDto.isValidToProcess())
+                throw new InvalidFormStatusException("Current form status is" + FormStatus.getDescByCode(purchaseOrderResponseDto.getFormStatus().getCode()));
 
-        if(! onlyContainPurchaseOrderItemList(createRequestDto, purchaseOrderResponseDto.getItemList()))
-            throw new ItemMismatchException("Goods received item list doesn't match with purchase order item list");
+            goodsReceived.setReferenceFormNo(purchaseOrderResponseDto.getPurchaseOrderNo());
 
-        if(itemQtyExceedThanPurchaseOrderItemQty(createRequestDto.getItemList(), purchaseOrderResponseDto.getItemList()))
-            throw new ItemQtyExceedException("Goods received item qty exceed than the purchase order item qty");
+            goodsReceivedRepo.save(goodsReceived);
 
-        goodsReceived.addAllItems(createRequestDto.getItemList());
+            if(! onlyContainPurchaseOrderItemList(createRequestDto, purchaseOrderResponseDto.getItemList()))
+                throw new ItemMismatchException("Goods received item list doesn't match with purchase order item list");
 
-        applicationEventPublisher.publishEvent(
-                new GoodsReceivedCreatedEvent(
-                        goodsReceived.getId(),
-                        goodsReceived.getPurchaseOrderId(),
-                        goodsReceived.getGoodsReceivedNo(),
-                        goodsReceived.getItems().stream()
-                                .map(GoodsReceivedEventItem::toEventItem)
-                                .toList(),
-                        goodsReceived.getCreatedTime())
-        );
+            if(itemQtyExceedThanPurchaseOrderItemQty(createRequestDto.getItemList(), purchaseOrderResponseDto.getItemList()))
+                throw new ItemQtyExceedException("Goods received item qty exceed than the purchase order item qty");
+
+            goodsReceived.addAllItems(
+                    createRequestDto.getItemList()
+                            .stream()
+                            .map(GoodsReceivedMapper::toGoodsReceivedItem)
+                            .toList()
+            );
+        }
+        else {
+
+            goodsReceivedRepo.save(goodsReceived);
+
+            goodsReceived.addAllItems(
+                    createRequestDto.getItemList()
+                            .stream()
+                            .map(GoodsReceivedMapper::toGoodsReceivedItem)
+                            .toList()
+            );
+
+        }
+
+        if(createRequestDto.isFormSubmit()) {
+            goodsReceived.setGoodsReceivedNo(formNoSequenceService.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()));
+            goodsReceived.setFormStatus(evaluateFormStatus());
+
+            applicationEventPublisher.publishEvent(
+                    new GoodsReceivedSubmittedEvent(
+                            goodsReceived.getId(),
+                            goodsReceived.getReferenceFormNo(),
+                            goodsReceived.getGoodsReceivedNo(),
+                            goodsReceived.getItems().stream()
+                                    .map(GoodsReceivedEventItem::toEventItem)
+                                    .toList(),
+                            goodsReceived.getFormStatus(),
+                            goodsReceived.getBusinessLocation().getId(),
+                            goodsReceived.getCreatedTime())
+            );
+        }
+        else {
+            goodsReceived.setFormStatus(FormStatus.DRAFT.getCode());
+        }
 
         return goodsReceived.getId();
+    }
+
+    private int evaluateFormStatus() {
+
+        if(approvalRequired()) {
+            return FormStatus.PENDING_APPROVAL.getCode();
+        }
+
+        return FormStatus.COMPLETE.getCode();
     }
 
     private boolean itemQtyExceedThanPurchaseOrderItemQty(List<GoodsReceivedItemRequestDto> itemList, List<PurchaseOrderItemRequestDto> purchaseOrderItemList) {
@@ -138,17 +180,57 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
         if(! goodsReceived.getFormStatus().equals(FormStatus.DRAFT.getCode()))
             throw new InvalidFormStatusException("Current form status is " + FormStatus.getDescByCode(goodsReceived.getFormStatus()));
 
+        goodsReceived.setRemark(updateRequestDto.getRemark());
+
         if(updateRequestDto.getGoodsReceivedDate() != null)
             goodsReceived.setGoodsReceivedDate(updateRequestDto.getGoodsReceivedDate());
 
-        if(updateRequestDto.getPurchaseOrderId() != null)
-            goodsReceived.setPurchaseOrderId(updateRequestDto.getPurchaseOrderId());
+        if(CommonUtils.isValidString(updateRequestDto.getPurchaseOrderNo())) {
+            PurchaseOrderDetailResponseDto purchaseOrderResponseDto = purchaseOrderApi.findByPONo(updateRequestDto.getPurchaseOrderNo());
+
+            if (! purchaseOrderResponseDto.isValidToProcess())
+                throw new InvalidFormStatusException("Current form status is" + FormStatus.getDescByCode(purchaseOrderResponseDto.getFormStatus().getCode()));
+
+            goodsReceived.setReferenceFormNo(purchaseOrderResponseDto.getPurchaseOrderNo());
+        }
+
 
         if(CommonUtils.isValidList(updateRequestDto.getItemList())) {
-            goodsReceived.updateAllItems(updateRequestDto.getItemList());
+            goodsReceived.updateAllItems(
+                    updateRequestDto.getItemList()
+                            .stream()
+                            .map(GoodsReceivedMapper::toGoodsReceivedItem)
+                            .toList()
+            );
+        }
+
+        if(updateRequestDto.isFormSubmit()) {
+            goodsReceived.setGoodsReceivedNo(formNoSequenceService.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()));
+            goodsReceived.setFormStatus(evaluateFormStatus());
+
+            applicationEventPublisher.publishEvent(
+                    new GoodsReceivedSubmittedEvent(
+                            goodsReceived.getId(),
+                            goodsReceived.getReferenceFormNo(),
+                            goodsReceived.getGoodsReceivedNo(),
+                            goodsReceived.getItems().stream()
+                                    .map(GoodsReceivedEventItem::toEventItem)
+                                    .toList(),
+                            goodsReceived.getFormStatus(),
+                            goodsReceived.getBusinessLocation().getId(),
+                            goodsReceived.getCreatedTime())
+            );
+        }
+        else {
+            goodsReceived.setFormStatus(FormStatus.DRAFT.getCode());
         }
 
         goodsReceivedRepo.save(goodsReceived);
+    }
+
+
+    boolean approvalRequired() {
+        return false;
     }
 
 

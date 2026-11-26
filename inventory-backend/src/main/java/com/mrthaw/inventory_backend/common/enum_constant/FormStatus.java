@@ -11,6 +11,7 @@ import java.util.Optional;
 @Getter
 public enum FormStatus {
 
+    PENDING_APPROVAL(83, "Pending Approval"),
     READY_TO_PROCESS(1, "Ready To Process"), // when the form is approved if approval requires
     PROCESSING(2, "Processing"), // when the form is being processed with related documents such as goods receipt for purchase order, goods issued for sale order
     COMPLETE(3, "Complete"),

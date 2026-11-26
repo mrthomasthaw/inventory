@@ -1,9 +1,9 @@
-package com.mrthaw.inventory_backend.inventory.business_location.jpa_specification;
+package com.mrthaw.inventory_backend.master_data.business_location.jpa_specification;
 
 
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
-import com.mrthaw.inventory_backend.inventory.business_location.entity.BusinessLocation;
-import com.mrthaw.inventory_backend.inventory.business_location.dto.BusinessLocationSearchRequestDto;
+import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
+import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLocationSearchRequestDto;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 

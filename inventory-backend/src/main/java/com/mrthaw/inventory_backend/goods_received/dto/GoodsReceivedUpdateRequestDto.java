@@ -20,7 +20,11 @@ public class GoodsReceivedUpdateRequestDto {
 
     private LocalDate goodsReceivedDate;
 
-    private Long purchaseOrderId;
+    private String purchaseOrderNo;
+
+    private String remark;
+
+    private boolean formSubmit;
 
     @Valid
     @UniqueItemList

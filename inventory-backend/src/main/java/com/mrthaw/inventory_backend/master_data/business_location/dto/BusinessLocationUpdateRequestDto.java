@@ -1,11 +1,14 @@
-package com.mrthaw.inventory_backend.inventory.business_location.dto;
+package com.mrthaw.inventory_backend.master_data.business_location.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 @Getter
-public class BusinessLocationCreateRequestDto {
+public class BusinessLocationUpdateRequestDto {
+
+    @NotNull(message = "Id is required")
+    private Long id;
 
     @NotBlank(message = "Code is required")
     private String code;

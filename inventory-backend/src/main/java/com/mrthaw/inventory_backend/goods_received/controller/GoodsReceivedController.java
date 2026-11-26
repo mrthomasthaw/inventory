@@ -30,6 +30,7 @@ public class GoodsReceivedController {
 
     @PostMapping
     public ApiResponse<Map<String, Object>> createGoodsReceived(@Valid @RequestBody GoodsReceivedCreateRequestDto createRequestDto) {
+        System.out.println("createGoodsReceived.....");
         return ApiResponse.success(Map.of("goodsReceivedId", goodsReceivedService.createGoodsReceived(createRequestDto)));
     }
 

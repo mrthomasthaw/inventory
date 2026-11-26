@@ -1,8 +1,8 @@
-package com.mrthaw.inventory_backend.inventory.business_location.dto;
+package com.mrthaw.inventory_backend.master_data.business_location.dto;
 
 import com.mrthaw.inventory_backend.common.enum_constant.LocationType;
 import com.mrthaw.inventory_backend.common.enum_constant.RecordStatus;
-import com.mrthaw.inventory_backend.inventory.business_location.entity.BusinessLocation;
+import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

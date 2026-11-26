@@ -1,4 +1,4 @@
-package com.mrthaw.inventory_backend.inventory.business_location.entity;
+package com.mrthaw.inventory_backend.master_data.business_location.entity;
 
 import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
 import jakarta.persistence.Entity;
@@ -26,4 +26,8 @@ public class BusinessLocation extends AuditingEntity {
     private Integer status;
 
     private Integer locationType;
+
+    public BusinessLocation(Long id) {
+        this.id = id;
+    }
 }

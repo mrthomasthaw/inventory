@@ -1,4 +1,4 @@
-package com.mrthaw.inventory_backend.inventory.business_location.dto;
+package com.mrthaw.inventory_backend.master_data.business_location.dto;
 
 import com.mrthaw.inventory_backend.common.util.CommonPageSearchRequestDto;
 import lombok.Getter;

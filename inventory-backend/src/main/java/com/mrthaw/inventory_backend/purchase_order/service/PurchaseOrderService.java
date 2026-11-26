@@ -1,7 +1,5 @@
 package com.mrthaw.inventory_backend.purchase_order.service;
 
-import com.mrthaw.inventory_backend.common.dto.CommonItemListRequestDto;
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
@@ -23,5 +21,7 @@ public interface PurchaseOrderService {
 
     PurchaseOrderDetailResponseDto findById(Long purchaseOrderId,  LockModeType lockModeType) throws DataNotFoundException;
 
-    void updatePurchaseOrderOnGoodsReceived(Long purchaseOrderId, List<GoodsReceivedEventItem> itemList);
+    void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, List<GoodsReceivedEventItem> itemList, Integer grnFormStatus);
+
+    PurchaseOrderDetailResponseDto findByPONo(String purchaseOrderNo);
 }

@@ -6,7 +6,7 @@ import java.util.List;
 
 public record GoodsReceivedCreatedEvent(
         long goodsReceivedId,
-        long purchaseOrderId,
+        String referenceFormNo,
         String goodsReceivedNo,
         List<GoodsReceivedEventItem> itemList,
         LocalDateTime createdTime) {

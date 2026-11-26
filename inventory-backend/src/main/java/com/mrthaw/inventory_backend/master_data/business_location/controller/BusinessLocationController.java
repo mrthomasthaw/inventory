@@ -1,12 +1,12 @@
-package com.mrthaw.inventory_backend.inventory.business_location.controller;
+package com.mrthaw.inventory_backend.master_data.business_location.controller;
 
 import com.mrthaw.inventory_backend.common.response.ApiResponse;
 import com.mrthaw.inventory_backend.common.util.PageResult;
-import com.mrthaw.inventory_backend.inventory.business_location.dto.BusinessLocationCreateRequestDto;
-import com.mrthaw.inventory_backend.inventory.business_location.dto.BusinessLocationResponseDto;
-import com.mrthaw.inventory_backend.inventory.business_location.dto.BusinessLocationSearchRequestDto;
-import com.mrthaw.inventory_backend.inventory.business_location.dto.BusinessLocationUpdateRequestDto;
-import com.mrthaw.inventory_backend.inventory.business_location.service.BusinessLocationService;
+import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLocationCreateRequestDto;
+import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLocationResponseDto;
+import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLocationSearchRequestDto;
+import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLocationUpdateRequestDto;
+import com.mrthaw.inventory_backend.master_data.business_location.service.BusinessLocationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;

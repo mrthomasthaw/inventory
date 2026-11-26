@@ -26,7 +26,7 @@ public class SaleOrderSpecification {
                 predicates.add(cb.equal(root.get("salOrderDate"), searchDto.getToDate()));
 
             if(CommonUtils.isValidList(searchDto.getFormStatus()))
-                predicates.add(root.get("formStatus").in(searchDto.getFormStatus()));
+                predicates.add(root.get("grnFormStatus").in(searchDto.getFormStatus()));
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };

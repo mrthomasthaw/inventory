@@ -1,8 +1,10 @@
 package com.mrthaw.inventory_backend.master_data.batch.controller;
 
 import com.mrthaw.inventory_backend.common.response.ApiResponse;
+import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.master_data.batch.dto.BatchCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.batch.dto.BatchResponseDto;
+import com.mrthaw.inventory_backend.master_data.batch.dto.BatchSearchRequestDto;
 import com.mrthaw.inventory_backend.master_data.batch.dto.BatchUpdateRequestDto;
 import com.mrthaw.inventory_backend.master_data.batch.service.BatchService;
 import jakarta.validation.Valid;
@@ -24,6 +26,12 @@ public class BatchController {
     @GetMapping
     public ApiResponse<List<BatchResponseDto>> getBatches() {
         return ApiResponse.success(batchService.getAllBatches());
+    }
+
+
+    @PostMapping("/search")
+    public ApiResponse<PageResult<BatchResponseDto>> searchBatches(@RequestBody BatchSearchRequestDto searchRequestDto) {
+        return ApiResponse.success(batchService.searchBatches(searchRequestDto));
     }
 
     @PostMapping

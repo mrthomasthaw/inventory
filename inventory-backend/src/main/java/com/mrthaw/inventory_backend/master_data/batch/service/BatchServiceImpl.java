@@ -2,13 +2,19 @@ package com.mrthaw.inventory_backend.master_data.batch.service;
 
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
+import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.master_data.batch.dto.BatchCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.batch.dto.BatchResponseDto;
+import com.mrthaw.inventory_backend.master_data.batch.dto.BatchSearchRequestDto;
 import com.mrthaw.inventory_backend.master_data.batch.dto.BatchUpdateRequestDto;
 import com.mrthaw.inventory_backend.master_data.batch.entity.Batch;
+import com.mrthaw.inventory_backend.master_data.batch.jpa_specification.BatchSpecification;
+import com.mrthaw.inventory_backend.master_data.batch.mapper.BatchMapper;
 import com.mrthaw.inventory_backend.master_data.batch.repo.BatchRepo;
+import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -27,16 +33,16 @@ public class BatchServiceImpl implements BatchService {
     public List<BatchResponseDto> getAllBatches() {
         return batchRepo.findAll()
                 .stream()
-                .map(BatchResponseDto::toDto)
+                .map(BatchMapper::toDto)
                 .toList();
     }
 
     @Override
     public Long createBatch(@Valid BatchCreateRequestDto createRequestDto) {
         Batch batch = Batch.builder()
-                .code(createRequestDto.getCode())
-                .name(createRequestDto.getName())
-                .status(createRequestDto.getStatus())
+                .batchNo(createRequestDto.getBatchNo())
+                .item(new Item(createRequestDto.getItemId()))
+                .expiryDate(createRequestDto.getExpiryDate())
                 .build();
 
         batchRepo.save(batch);
@@ -48,15 +54,19 @@ public class BatchServiceImpl implements BatchService {
         Batch batch = batchRepo.findById(updateRequestDto.getId())
                 .orElseThrow(() -> new DataNotFoundException("Batch not found"));
 
-        if(CommonUtils.isValidString(updateRequestDto.getCode()))
-            batch.setCode(updateRequestDto.getCode());
+        if(CommonUtils.isValidString(updateRequestDto.getBatchNo()))
+            batch.setBatchNo(updateRequestDto.getBatchNo());
 
-        if(CommonUtils.isValidString(updateRequestDto.getName()))
-            batch.setName(updateRequestDto.getName());
+        if(updateRequestDto.getExpiryDate() != null)
+            batch.setExpiryDate(updateRequestDto.getExpiryDate());
 
-        if(updateRequestDto.getStatus() != null)
-            batch.setStatus(updateRequestDto.getStatus());
+        if(updateRequestDto.getItemId() != null)
+            batch.setItem(new Item(updateRequestDto.getItemId()));
+    }
 
-        batchRepo.save(batch);
+    @Override
+    public PageResult<BatchResponseDto> searchBatches(BatchSearchRequestDto searchRequestDto) {
+        return PageResult.toPageResult(batchRepo.findAll(BatchSpecification.createSearchSpecification(searchRequestDto),
+                PageResult.createPageable(searchRequestDto, Sort.by("id").descending())), BatchMapper::toDto);
     }
 }

@@ -23,6 +23,11 @@ public class PurchaseOrderController {
         return ApiResponse.success(purchaseOrderService.findById(purchaseOrderId));
     }
 
+    @GetMapping("/code/{purchaseOrderNo}")
+    public ApiResponse<PurchaseOrderDetailResponseDto> getPurchaseOrder(@PathVariable("purchaseOrderNo") String purchaseOrderNo) {
+        return ApiResponse.success(purchaseOrderService.findByPONo(purchaseOrderNo));
+    }
+
     @PostMapping("/search")
     public ApiResponse<PageResult<PurchaseOrderResponseDto>> searchPurchaseOrders(@RequestBody PurchaseOrderSearchRequestDto searchRequestDto) {
         return ApiResponse.success(purchaseOrderService.searchPurchaseOrders(searchRequestDto));

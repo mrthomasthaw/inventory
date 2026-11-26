@@ -13,4 +13,5 @@ public interface PurchaseOrderApi {
 
     PurchaseOrderDetailResponseDto findById(Long purchaseOrderId, LockModeType lockModeType) throws DataNotFoundException;
 
+    PurchaseOrderDetailResponseDto findByPONo(String purchaseOrderNo);
 }

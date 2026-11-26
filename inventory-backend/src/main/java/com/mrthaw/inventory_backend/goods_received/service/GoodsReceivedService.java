@@ -13,4 +13,5 @@ public interface GoodsReceivedService {
     Long createGoodsReceived(@Valid GoodsReceivedCreateRequestDto createRequestDto);
 
     void updateGoodsReceived(@Valid GoodsReceivedUpdateRequestDto updateRequestDto);
+
 }

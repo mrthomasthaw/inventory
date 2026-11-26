@@ -138,23 +138,39 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     }
 
     @Override
-    public void updatePurchaseOrderOnGoodsReceived(Long purchaseOrderId, List<GoodsReceivedEventItem> itemList) {
-        PurchaseOrder purchaseOrder = purchaseOrderRepo.findByIdForUpdate(purchaseOrderId, LockModeType.PESSIMISTIC_WRITE)
+    public void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, List<GoodsReceivedEventItem> itemList, Integer grnFormStatus) {
+
+        log.info("{}.....updatePurchaseOrderOnGRNSubmit start ", Thread.currentThread().getName());
+        PurchaseOrder purchaseOrder = purchaseOrderRepo.findByPONoForUpdate(purchaseOrderNo, LockModeType.PESSIMISTIC_WRITE)
                 .orElseThrow(() -> new DataNotFoundException("Purchase order not found"));
 
         if(! purchaseOrder.isValidToProcess())
             throw new InvalidFormStatusException("Current form status is " + FormStatus.getDescByCode(purchaseOrder.getFormStatus()));
 
-        Map<Long, BigDecimal> itemQtyMap = itemList.stream().collect(
-                Collectors.toMap(GoodsReceivedEventItem::itemId, GoodsReceivedEventItem::qty));
 
-        purchaseOrder.updateReceivedItemQtyList(itemQtyMap);
+        if(grnFormStatus.equals(FormStatus.COMPLETE.getCode())) {
+            log.info("{}.....updating po item line qty", Thread.currentThread().getName());
+            Map<Long, BigDecimal> itemQtyMap = itemList.stream().collect(
+                    Collectors.toMap(GoodsReceivedEventItem::itemId, GoodsReceivedEventItem::qty));
 
-        if(purchaseOrder.hasRemainingQty())
+            purchaseOrder.updateReceivedItemQtyList(itemQtyMap);
+
+            if(purchaseOrder.hasRemainingQty())
+                purchaseOrder.setFormStatus(FormStatus.PROCESSING.getCode());
+            else
+                purchaseOrder.setFormStatus(FormStatus.COMPLETE.getCode());
+        }
+        else {
             purchaseOrder.setFormStatus(FormStatus.PROCESSING.getCode());
-        else
-            purchaseOrder.setFormStatus(FormStatus.COMPLETE.getCode());
+        }
 
-        purchaseOrderRepo.save(purchaseOrder);
+        log.info("{}.....updatePurchaseOrderOnGRNSubmit end", Thread.currentThread().getName());
+    }
+
+    @Override
+    public PurchaseOrderDetailResponseDto findByPONo(String purchaseOrderNo) {
+        return purchaseOrderRepo.findByPurchaseOrderNo(purchaseOrderNo)
+                .map(PurchaseOrderMapper::toDetailDto)
+                .orElseThrow(() -> new DataNotFoundException("Purchase order not found"));
     }
 }

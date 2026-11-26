@@ -1,10 +1,7 @@
 package com.mrthaw.inventory_backend.master_data.main_category.entity;
 
 import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
@@ -25,6 +22,8 @@ public class MainCategory extends AuditingEntity {
     private String code;
 
     private Integer status;
+
+    private boolean batchItem;
 
     public MainCategory(Long id) {
         this.id = id;
