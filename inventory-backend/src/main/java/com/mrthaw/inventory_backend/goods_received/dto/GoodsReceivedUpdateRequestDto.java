@@ -16,6 +16,8 @@ public class GoodsReceivedUpdateRequestDto {
     @NotNull(message = "Id is required")
     private Long id;
 
+    private Long businessLocationId;
+
     private String goodsReceivedNo;
 
     private LocalDate goodsReceivedDate;

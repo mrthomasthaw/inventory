@@ -3,6 +3,7 @@ package com.mrthaw.inventory_backend.inventory.stock_balance.service;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
+import com.mrthaw.inventory_backend.inventory.stock_balance.aop.TestAnn;
 import com.mrthaw.inventory_backend.inventory.stock_balance.dto.StockBalanceResponseDto;
 import com.mrthaw.inventory_backend.inventory.stock_balance.dto.StockBalanceSearchRequestDto;
 import com.mrthaw.inventory_backend.inventory.stock_balance.entity.StockBalance;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -33,8 +35,13 @@ public class StockBalanceServiceImpl implements StockBalanceService {
                 PageResult.createPageable(searchDto, Sort.by("id").descending())), StockBalanceResponseDto::toDto);
     }
 
+    /*Two entry points
+    GRN submit complete only
+    GRN approved when approval required
+    * */
+    //@TestAnn
     @Override
-    public void updateStockBalance(Long businessLocationId, List<GoodsReceivedEventItem> eventItems) {
+    public void updateStockBalanceAvailableQty(Long businessLocationId, List<GoodsReceivedEventItem> eventItems) {
 
         log.info("Updating stock balance start...");
         List<Long> itemIdList = eventItems.stream()
@@ -50,7 +57,7 @@ public class StockBalanceServiceImpl implements StockBalanceService {
                 .stream()
                 .collect(Collectors.toMap(GoodsReceivedEventItem::itemId, GoodsReceivedEventItem::qty));
 
-        for(var stockBalance : stockBalanceList) {
+        for(StockBalance stockBalance : stockBalanceList) {
             BigDecimal qty = itemQtyMap.get(stockBalance.getItem().getId());
 
             if(qty == null) {

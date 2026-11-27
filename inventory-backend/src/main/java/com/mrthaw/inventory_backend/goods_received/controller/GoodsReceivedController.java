@@ -31,11 +31,13 @@ public class GoodsReceivedController {
     @PostMapping
     public ApiResponse<Map<String, Object>> createGoodsReceived(@Valid @RequestBody GoodsReceivedCreateRequestDto createRequestDto) {
         System.out.println("createGoodsReceived.....");
+        System.out.println(createRequestDto);
         return ApiResponse.success(Map.of("goodsReceivedId", goodsReceivedService.createGoodsReceived(createRequestDto)));
     }
 
     @PatchMapping
     public ApiResponse<Void> updateGoodsReceived(@Valid @RequestBody GoodsReceivedUpdateRequestDto updateRequestDto) {
+        System.out.println("updateGoodsReceived.....");
         goodsReceivedService.updateGoodsReceived(updateRequestDto);
         return ApiResponse.success();
     }

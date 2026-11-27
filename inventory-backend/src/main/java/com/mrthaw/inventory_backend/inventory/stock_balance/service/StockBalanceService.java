@@ -11,5 +11,5 @@ public interface StockBalanceService {
 
     PageResult<StockBalanceResponseDto> searchStockBalances(StockBalanceSearchRequestDto searchDto);
 
-    void updateStockBalance(Long aLong, List<GoodsReceivedEventItem> goodsReceivedEventItems);
+    void updateStockBalanceAvailableQty(Long businessLocationId, List<GoodsReceivedEventItem> goodsReceivedEventItems);
 }

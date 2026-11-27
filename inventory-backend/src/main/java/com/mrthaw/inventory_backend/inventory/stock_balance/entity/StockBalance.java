@@ -1,6 +1,7 @@
 package com.mrthaw.inventory_backend.inventory.stock_balance.entity;
 
 import com.mrthaw.inventory_backend.common.entity.BaseEntity;
+import com.mrthaw.inventory_backend.inventory.stock_balance.aop.TestAnn;
 import com.mrthaw.inventory_backend.master_data.batch.entity.Batch;
 import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
@@ -31,10 +32,10 @@ public class StockBalance extends BaseEntity {
     @ManyToOne(optional = false)
     private Item item;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     private Batch batch;
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @ManyToOne(optional = false)
     private BusinessLocation businessLocation;
 
     @DecimalMin("0")
@@ -45,17 +46,28 @@ public class StockBalance extends BaseEntity {
     @Setter(AccessLevel.NONE)
     private BigDecimal pendingQty;
 
-    //Need to intercept the method with AOP
+
     public void addAvailableQty(BigDecimal qty) {
         if(qty == null) qty = BigDecimal.ZERO;
 
         this.availableQty = this.availableQty.add(qty);
     }
 
-    //Need to intercept the method with AOP
+
     public void addPendingQty(BigDecimal qty) {
         if(qty == null) qty = BigDecimal.ZERO;
 
         this.pendingQty = this.pendingQty.add(qty);
+    }
+
+    @Override
+    public String toString() {
+        return "StockBalance{" +
+                "id=" + id +
+                ", item=" + item.getItemName() +
+                ", businessLocation=" + businessLocation.getName() +
+                ", availableQty=" + availableQty +
+                ", pendingQty=" + pendingQty +
+                '}';
     }
 }

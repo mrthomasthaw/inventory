@@ -85,7 +85,7 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
 
             goodsReceivedRepo.save(goodsReceived);
 
-            if(! onlyContainPurchaseOrderItemList(createRequestDto, purchaseOrderResponseDto.getItemList()))
+            if(! onlyContainPurchaseOrderItemList(createRequestDto.getItemList(), purchaseOrderResponseDto.getItemList()))
                 throw new ItemMismatchException("Goods received item list doesn't match with purchase order item list");
 
             if(itemQtyExceedThanPurchaseOrderItemQty(createRequestDto.getItemList(), purchaseOrderResponseDto.getItemList()))
@@ -158,13 +158,13 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
         return false;
     }
 
-    private boolean onlyContainPurchaseOrderItemList(GoodsReceivedCreateRequestDto createRequestDto, List<PurchaseOrderItemRequestDto> purchaseOrderItemList) {
+    private boolean onlyContainPurchaseOrderItemList(List<GoodsReceivedItemRequestDto> receivedItemList, List<PurchaseOrderItemRequestDto> purchaseOrderItemList) {
         Set<Long> purchaseOrderItemIdList = purchaseOrderItemList
                 .stream()
                 .map(PurchaseOrderItemRequestDto::getItemId)
                 .collect(Collectors.toSet());
 
-        for(GoodsReceivedItemRequestDto  item : createRequestDto.getItemList()) {
+        for(GoodsReceivedItemRequestDto  item :receivedItemList) {
             if(! purchaseOrderItemIdList.contains(item.getItemId()))
                 return false;
         }
@@ -174,13 +174,17 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
 
     @Override
     public void updateGoodsReceived(GoodsReceivedUpdateRequestDto updateRequestDto) {
-        GoodsReceived goodsReceived = goodsReceivedRepo.findById(updateRequestDto.getId())
+        System.out.println("Update GRN ...");
+        GoodsReceived goodsReceived = goodsReceivedRepo.findByIdForUpdate(updateRequestDto.getId())
                 .orElseThrow(() -> new DataNotFoundException("Goods Received not found"));
 
         if(! goodsReceived.getFormStatus().equals(FormStatus.DRAFT.getCode()))
             throw new InvalidFormStatusException("Current form status is " + FormStatus.getDescByCode(goodsReceived.getFormStatus()));
 
         goodsReceived.setRemark(updateRequestDto.getRemark());
+
+        if(updateRequestDto.getBusinessLocationId() != null)
+            goodsReceived.setBusinessLocation(new  BusinessLocation(updateRequestDto.getBusinessLocationId()));
 
         if(updateRequestDto.getGoodsReceivedDate() != null)
             goodsReceived.setGoodsReceivedDate(updateRequestDto.getGoodsReceivedDate());
@@ -192,6 +196,12 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
                 throw new InvalidFormStatusException("Current form status is" + FormStatus.getDescByCode(purchaseOrderResponseDto.getFormStatus().getCode()));
 
             goodsReceived.setReferenceFormNo(purchaseOrderResponseDto.getPurchaseOrderNo());
+
+            if(itemQtyExceedThanPurchaseOrderItemQty(updateRequestDto.getItemList(), purchaseOrderResponseDto.getItemList()))
+                throw new ItemQtyExceedException("GRN item qty exceed than PO items");
+
+            if(! onlyContainPurchaseOrderItemList(updateRequestDto.getItemList(), purchaseOrderResponseDto.getItemList()))
+                throw new ItemMismatchException("GRN item doesn't match with PO items");
         }
 
 
@@ -226,6 +236,8 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
         }
 
         goodsReceivedRepo.save(goodsReceived);
+
+        System.out.println("Update GRN End...");
     }
 
 

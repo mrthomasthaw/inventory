@@ -148,7 +148,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
             throw new InvalidFormStatusException("Current form status is " + FormStatus.getDescByCode(purchaseOrder.getFormStatus()));
 
 
-        if(grnFormStatus.equals(FormStatus.COMPLETE.getCode())) {
+        if(grnFormStatus.equals(FormStatus.COMPLETE.getCode())) { // When GRN status complete i.e Direct submit then update PO status and PO item line qty
             log.info("{}.....updating po item line qty", Thread.currentThread().getName());
             Map<Long, BigDecimal> itemQtyMap = itemList.stream().collect(
                     Collectors.toMap(GoodsReceivedEventItem::itemId, GoodsReceivedEventItem::qty));
@@ -160,7 +160,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
             else
                 purchaseOrder.setFormStatus(FormStatus.COMPLETE.getCode());
         }
-        else {
+        else { // When there is GRN approval required
             purchaseOrder.setFormStatus(FormStatus.PROCESSING.getCode());
         }
 
