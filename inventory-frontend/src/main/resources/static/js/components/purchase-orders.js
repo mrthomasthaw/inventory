@@ -192,11 +192,10 @@ const PurchaseOrderView = {
                     
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Remark</label>
-                        <textarea type="date" v-model="form.remark"
+                        <textarea v-model="form.remark"
                                :disabled="!form.showSaveBtn"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
-                               
-                        </textarea>
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition"
+                               rows="2"></textarea>
                     </div>
                 </div>
 
@@ -298,7 +297,7 @@ const PurchaseOrderView = {
                             </thead>
                             <tbody class="divide-y divide-gray-100">
                                 <tr v-if="form.itemList.length === 0">
-                                    <td colspan="7" class="text-center py-8 text-gray-400">
+                                    <td colspan="9" class="text-center py-8 text-gray-400">
                                         No items added yet. Search an item above and press Enter to begin.
                                     </td>
                                 </tr>
@@ -359,11 +358,10 @@ const PurchaseOrderView = {
                                     </td>
 
                                     <td class="p-3">
-                                        <textarea type="text" v-model="row.remark"
+                                        <textarea v-model="row.remark"
                                                 :disabled="!form.showSaveBtn"
                                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"
-                                                placeholder=""  rows="1">
-                                        </textarea>
+                                                placeholder="" rows="1"></textarea>
                                     </td>
                                     
                                     <!-- Remove Action -->
@@ -413,18 +411,52 @@ const PurchaseOrderView = {
                         </div>
                     </div>
                 </div>
+                
+                <!-- Approval Workflow -->
+                <div v-if="approvalRequired && form.showSaveBtn">
+                    <div v-for="(approver, index) in approvers"
+                         :key="index"
+                         class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-gray-200">
+                            <h3 class="text-md font-semibold text-gray-800">
+                                Approval Workflow — Level {{ index + 1 }}
+                            </h3>
+                            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                                Pending Approval Selection
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Approval User {{ index + 1 }} *
+                                </label>
+                                <select v-model.number="approver.userId"
+                                        required
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                                    <option value="" disabled>Select Approval User</option>
+                                    <option v-for="user in approvalUsers" :key="user.id" :value="user.id">
+                                        {{ user.name }} — {{ user.role }}
+                                    </option>
+                                </select>
+                                <p class="mt-1 text-xs text-gray-500">
+                                    Select the authorized user for approval stage {{ index + 1 }}.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Form Actions -->
                 <div class="flex items-center space-x-3 pt-4 border-t border-gray-200">
                     <button v-if="form.showSaveBtn" type="submit" 
                             @click="form.formSubmit = false"
-                            class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-6 rounded-lg shadow-sm transition">
-                        {{ 'Save As Draft' }}
+                            class="bg-gray-700 hover:bg-gray-800 text-white font-medium py-2.5 px-6 rounded-lg shadow-sm transition">
+                        Save As Draft
                     </button>
                     <button v-if="form.showSaveBtn" type="submit" 
                             @click="form.formSubmit = true"
                             class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-6 rounded-lg shadow-sm transition">
-                        {{ 'Save' }}
+                        Save
                     </button>
                     <button type="button" @click="closeForm"
                             class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-2.5 px-6 rounded-lg transition">
@@ -433,6 +465,7 @@ const PurchaseOrderView = {
                 </div>
             </form>
         </div>
+        
 
     </div>
     `,
@@ -441,9 +474,9 @@ const PurchaseOrderView = {
             purchaseOrders: [],
             suppliers: [],
             availableUnits: [
-                {id: 1, name: 'kg'},
-                {id: 2, name: 'pcs'},
-                {id: 3, name: 'pkt'}
+                { id: 1, name: 'kg' },
+                { id: 2, name: 'pcs' },
+                { id: 3, name: 'pkt' }
             ],
             totalCount: 0,
             currentPage: 0,
@@ -451,7 +484,6 @@ const PurchaseOrderView = {
             totalPages: 1,
             isFormOpen: false,
             isEditing: false,
-
             // Server-Side Item Search Bar State
             itemSearchText: '',
             itemSearchResults: [],
@@ -460,6 +492,13 @@ const PurchaseOrderView = {
             itemSearchSeq: 0,
             showItemDropdown: false,
             highlightedItemIndex: 0,
+
+            // Approval workflow (loaded from /api/v1/approval-settings?formType=1)
+            formType: 1,
+            approvalRequired: false,
+            numOfRequiredApprovalUsers: 0,
+            approvers: [],          // [{ userId: '' }, ...] — one entry per required stage
+            approvalUsers: [],      // populated from the users endpoint
 
             searchQuery: {
                 purchaseOrderNo: '',
@@ -475,12 +514,14 @@ const PurchaseOrderView = {
                 purchaseDate: new Date().toISOString().split('T')[0],
                 discountRate: null,
                 itemList: [],
+                remark: '',
                 formSubmit: false,
                 showSaveBtn: true
             },
             backendUrl: 'http://localhost:8081/api/v1/purchase-orders',
             supplierUrl: 'http://localhost:8081/api/v1/business-partners',
-            itemUrl: 'http://localhost:8081/api/v1/items'
+            itemUrl: 'http://localhost:8081/api/v1/items',
+            approvalSettingsUrl: 'http://localhost:8081/api/v1/approval-settings'
         };
     },
     computed: {
@@ -499,7 +540,6 @@ const PurchaseOrderView = {
         computedDiscountAmount() {
             return this.parseDiscountInput(this.form.discountRate, this.computedSubTotal);
         },
-
         computedGrandTotal() {
             return Math.max(
                 0,
@@ -510,6 +550,7 @@ const PurchaseOrderView = {
     mounted() {
         document.addEventListener('click', this.handleOutsideSearchClick);
         this.fetchSuppliers();
+        this.fetchApprovalSettings();
         this.searchPurchaseOrders();
     },
     beforeUnmount() {
@@ -543,6 +584,46 @@ const PurchaseOrderView = {
             } catch (error) {
                 console.error('Failed to fetch suppliers:', error);
             }
+        },
+
+        async fetchApprovalSettings() {
+            try {
+                const url = new URL(this.approvalSettingsUrl);
+                url.searchParams.append('formType', String(this.formType));
+
+                const response = await fetch(url.toString(), {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    console.error('Failed to load approval settings:', result.message);
+                    return;
+                }
+
+                // Server shape: { data: { id, formType, approvalRequired, numOfRequiredApprovers } }
+                const data = result.data || result;
+
+                this.approvalRequired = Boolean(data.approvalRequired);
+                this.numOfRequiredApprovalUsers = Math.max(
+                    0,
+                    Number(data.numOfRequiredApprovers) || 0
+                );
+
+                this.syncApproversArray();
+            } catch (error) {
+                console.error('Failed to fetch approval settings:', error);
+            }
+        },
+
+        syncApproversArray() {
+            const needed = this.numOfRequiredApprovalUsers;
+            const next = [];
+            for (let i = 0; i < needed; i++) {
+                next.push(this.approvers[i] || { userId: '' });
+            }
+            this.approvers = next;
         },
 
         async fetchItemsFromServer(keyword) {
@@ -759,6 +840,11 @@ const PurchaseOrderView = {
                 showSaveBtn: true,
                 requestId: crypto.randomUUID()
             };
+            // Reset approvers to a fresh empty set for this PO
+            this.approvers = Array.from(
+                { length: this.numOfRequiredApprovalUsers },
+                () => ({ userId: '' })
+            );
             this.isFormOpen = true;
         },
 
@@ -785,12 +871,25 @@ const PurchaseOrderView = {
                         discountRate: data.discountRate,
                         remark: data.remark,
                         showSaveBtn: data.submitted,
+                        formSubmit: false,
                         itemList: (data.itemList || []).map(item => ({
                             ...item,
                             unitId: item.unitId || 1,
                             justUpdated: false
                         }))
                     };
+
+                    // Restore saved approvers if the API returns them; else reset fresh
+                    const savedApprovers = data.approvers || data.approvalUserList || [];
+                    this.approvers = savedApprovers.length
+                        ? savedApprovers
+                            .slice()
+                            .sort((a, b) => (a.approverLevel || 0) - (b.approverLevel || 0))
+                            .map(a => ({ userId: a.userId ?? '' }))
+                        : Array.from(
+                            { length: this.numOfRequiredApprovalUsers },
+                            () => ({ userId: '' })
+                        );
 
                     this.isFormOpen = true;
                 }
@@ -863,10 +962,25 @@ const PurchaseOrderView = {
         },
 
         getDiscountRate(discountRate) {
-            if(discountRate === '' || discountRate == 0)
+            if (discountRate === '' || discountRate == 0)
                 return null;
 
             return discountRate;
+        },
+
+        /**
+         * Build the approvers payload: userId + approverLevel (1-based index).
+         * approverLevel is derived from the slot's position (card 0 → level 1),
+         * so it always matches the UI ordering.
+         */
+        buildApproversPayload() {
+            if (!this.approvalRequired) return [];
+            return this.approvers
+                .map((a, index) => ({
+                    userId: parseInt(a.userId),
+                    approverLevel: index + 1
+                }))
+                .filter(a => Number.isFinite(a.userId) && a.userId > 0);
         },
 
         async createPurchaseOrder() {
@@ -877,6 +991,7 @@ const PurchaseOrderView = {
                     discountRate: this.getDiscountRate(this.form.discountRate),
                     remark: this.form.remark,
                     formSubmit: this.form.formSubmit,
+                    approvers: this.buildApproversPayload(),
                     itemList: this.form.itemList.map(item => ({
                         itemId: parseInt(item.itemId),
                         unitId: item.unitId || 1,
@@ -917,6 +1032,7 @@ const PurchaseOrderView = {
                     discountRate: this.getDiscountRate(this.form.discountRate),
                     remark: this.form.remark,
                     formSubmit: this.form.formSubmit,
+                    approvers: this.buildApproversPayload(),
                     itemList: this.form.itemList.map(item => ({
                         itemId: parseInt(item.itemId),
                         unitId: item.unitId || 1,
