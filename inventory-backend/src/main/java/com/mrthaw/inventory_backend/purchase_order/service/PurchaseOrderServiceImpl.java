@@ -15,6 +15,7 @@ import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
 import com.mrthaw.inventory_backend.purchase_order.dto.*;
 import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrder;
 import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrderItem;
+import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderSubmitEvent;
 import com.mrthaw.inventory_backend.purchase_order.jpa_specification.PurchaseOrderSpecification;
 import com.mrthaw.inventory_backend.purchase_order.mapper.PurchaseOrderMapper;
 import com.mrthaw.inventory_backend.purchase_order.repo.PurchaseOrderRepo;
@@ -22,6 +23,7 @@ import jakarta.persistence.LockModeType;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +45,8 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
     private final FormNoSequenceService formNoSequenceService;
 
+    private final ApplicationEventPublisher applicationEventPublisher;
+
     @Override
     public PageResult<PurchaseOrderResponseDto> searchPurchaseOrders(PurchaseOrderSearchRequestDto searchRequestDto) {
         return PageResult.toPageResult(purchaseOrderRepo.findAll(PurchaseOrderSpecification.createSearchSpecification(searchRequestDto),
@@ -62,9 +66,15 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
                 .idempotentKey(requestId)
                 .build();
 
+
         if(createRequestDto.isFormSubmit()) {
             purchaseOrder.setPurchaseOrderNo(formNoSequenceService.generateNextFormNo(FormType.PURCHASE_ORDER.getCode()));
             purchaseOrder.setFormStatus(FormStatus.READY_TO_PROCESS.getCode());
+
+            if(approvalRequired()) {
+                applicationEventPublisher.publishEvent(new PurchaseOrderSubmitEvent(
+                        purchaseOrder.getId(), createRequestDto.getApprovalUserIdAndLevel()));
+            }
 
             log.info("{}.....generated form no.... {}", Thread.currentThread().getName(), purchaseOrder.getPurchaseOrderNo());
         }
@@ -84,7 +94,12 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
         log.info("{}.....end...createPurchaseOrder....", Thread.currentThread().getName());
 
+
         return purchaseOrder.getId();
+    }
+
+    private boolean approvalRequired() {
+        return true;
     }
 
     @Override

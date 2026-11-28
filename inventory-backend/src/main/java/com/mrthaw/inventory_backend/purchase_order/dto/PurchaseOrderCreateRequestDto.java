@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Builder
 @AllArgsConstructor
@@ -33,6 +34,8 @@ public class PurchaseOrderCreateRequestDto {
     private String remark;
 
     private boolean formSubmit;
+
+    private Map<Long, Integer> approvalUserIdAndLevel;
 
     @Valid
     @NotEmpty(message = "Purchase order item is required")

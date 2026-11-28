@@ -47,4 +47,8 @@ public class PurchaseOrderDetailResponseDto {
 
     private boolean submitted;
 
+    private boolean approvalRequired;
+
+    private Integer numOfRequiredApprovalUsers;
+
 }

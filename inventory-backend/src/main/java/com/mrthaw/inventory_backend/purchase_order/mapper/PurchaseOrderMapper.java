@@ -54,6 +54,8 @@ public class PurchaseOrderMapper {
                 .discountRate(entity.getDiscountRate())
                 .remark(entity.getRemark())
                 .submitted(entity.getFormStatus() == FormStatus.DRAFT.getCode())
+                .approvalRequired(true)
+                .numOfRequiredApprovalUsers(3)
                 .build();
     }
 
