@@ -1,10 +1,8 @@
-package com.mrthaw.inventory_backend.approval;
+package com.mrthaw.inventory_backend.form_approval.approval_setting;
 
 import com.mrthaw.inventory_backend.common.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/approval-settings")

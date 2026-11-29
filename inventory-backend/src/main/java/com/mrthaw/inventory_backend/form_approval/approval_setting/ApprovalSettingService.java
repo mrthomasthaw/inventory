@@ -1,6 +1,4 @@
-package com.mrthaw.inventory_backend.approval;
-
-import java.util.Map;
+package com.mrthaw.inventory_backend.form_approval.approval_setting;
 
 
 public interface ApprovalSettingService {

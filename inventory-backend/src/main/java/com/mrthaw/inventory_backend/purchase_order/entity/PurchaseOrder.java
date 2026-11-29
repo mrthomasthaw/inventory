@@ -11,11 +11,14 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 
+@Audited
 @Entity
 @Getter
 @Setter
@@ -35,6 +38,7 @@ public class PurchaseOrder extends BaseEntity {
 
     private Integer formStatus;
 
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @ManyToOne(fetch =  FetchType.LAZY)
     private BusinessPartner supplier;
 

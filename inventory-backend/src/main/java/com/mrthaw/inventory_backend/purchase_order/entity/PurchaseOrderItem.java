@@ -6,10 +6,12 @@ import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import lombok.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.math.BigDecimal;
 
-
+@Audited
 @Table(check = {
         @CheckConstraint(constraint = "price >= 1"),
         @CheckConstraint(constraint = "qty >= 0.01"),
@@ -26,6 +28,7 @@ public class PurchaseOrderItem extends AuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @ManyToOne
     private Item item;
 
@@ -52,6 +55,7 @@ public class PurchaseOrderItem extends AuditingEntity {
 
     private String discountRate;
 
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @ManyToOne(optional = false)
     private Unit unit;
 

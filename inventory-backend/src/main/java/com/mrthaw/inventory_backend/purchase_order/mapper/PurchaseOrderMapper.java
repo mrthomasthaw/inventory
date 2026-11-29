@@ -2,6 +2,7 @@ package com.mrthaw.inventory_backend.purchase_order.mapper;
 
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
+import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewedEvent;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
 import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderDetailResponseDto;
@@ -9,6 +10,7 @@ import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderItemRequestD
 import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderResponseDto;
 import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrder;
 import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrderItem;
+import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderFormApprovalEvent;
 
 import java.math.BigDecimal;
 
@@ -101,4 +103,10 @@ public class PurchaseOrderMapper {
                 BigDecimal.ZERO : CommonUtils.parseDiscount(itemSubTotal, itemDto.getDiscountRate());
     }
 
+    public static PurchaseOrderFormApprovalEvent toFormApprovalEvent(ApprovalReviewedEvent event) {
+        return new PurchaseOrderFormApprovalEvent(
+                event.formNo(),
+                event.approvalStatus()
+        );
+    }
 }

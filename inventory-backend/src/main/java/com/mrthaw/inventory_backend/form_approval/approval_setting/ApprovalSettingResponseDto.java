@@ -1,4 +1,4 @@
-package com.mrthaw.inventory_backend.approval;
+package com.mrthaw.inventory_backend.form_approval.approval_setting;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

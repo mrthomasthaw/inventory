@@ -15,6 +15,7 @@ import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
 import com.mrthaw.inventory_backend.purchase_order.dto.*;
 import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrder;
 import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrderItem;
+import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderFormApprovalEvent;
 import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderSubmitEvent;
 import com.mrthaw.inventory_backend.purchase_order.jpa_specification.PurchaseOrderSpecification;
 import com.mrthaw.inventory_backend.purchase_order.mapper.PurchaseOrderMapper;
@@ -73,7 +74,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
             if(approvalRequired()) {
                 applicationEventPublisher.publishEvent(new PurchaseOrderSubmitEvent(
-                        purchaseOrder.getId(), createRequestDto.getApprovalUserIdAndLevel()));
+                        purchaseOrder.getPurchaseOrderNo(), createRequestDto.getApprovalUserIdAndLevel(), FormType.PURCHASE_ORDER.getCode()));
             }
 
             log.info("{}.....generated form no.... {}", Thread.currentThread().getName(), purchaseOrder.getPurchaseOrderNo());
@@ -118,6 +119,11 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         if(updateRequestDto.isFormSubmit()) {
             purchaseOrder.setPurchaseOrderNo(formNoSequenceService.generateNextFormNo(FormType.PURCHASE_ORDER.getCode()));
             purchaseOrder.setFormStatus(FormStatus.READY_TO_PROCESS.getCode());
+
+            if(approvalRequired()) {
+                applicationEventPublisher.publishEvent(new PurchaseOrderSubmitEvent(
+                        purchaseOrder.getPurchaseOrderNo(), updateRequestDto.getApprovalUserIdAndLevel(), FormType.PURCHASE_ORDER.getCode()));
+            }
         }
 
         if(updateRequestDto.getPurchaseDate() != null) {
@@ -187,5 +193,10 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         return purchaseOrderRepo.findByPurchaseOrderNo(purchaseOrderNo)
                 .map(PurchaseOrderMapper::toDetailDto)
                 .orElseThrow(() -> new DataNotFoundException("Purchase order not found"));
+    }
+
+    @Override
+    public void onFormApprovalDone(PurchaseOrderFormApprovalEvent event) {
+        // change status pending -> ready to process
     }
 }

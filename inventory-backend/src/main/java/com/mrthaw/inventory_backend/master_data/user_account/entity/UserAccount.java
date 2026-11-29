@@ -30,4 +30,8 @@ public class UserAccount extends AuditingEntity {
     private UserRole userRole;
 
     private Integer status;
+
+    public UserAccount(Long id) {
+        this.id = id;
+    }
 }

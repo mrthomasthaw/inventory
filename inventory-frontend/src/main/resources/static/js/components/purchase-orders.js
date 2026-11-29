@@ -413,7 +413,7 @@ const PurchaseOrderView = {
                 </div>
                 
                 <!-- Approval Workflow -->
-                <div v-if="approvalRequired && form.showSaveBtn">
+                <div v-if="approvalRequired && form.showSaveBtn" class="space-y-4">
                     <div v-for="(approver, index) in approvers"
                          :key="index"
                          class="bg-gray-50 p-4 rounded-xl border border-gray-200">
@@ -434,8 +434,10 @@ const PurchaseOrderView = {
                                         required
                                         class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
                                     <option value="" disabled>Select Approval User</option>
-                                    <option v-for="user in approvalUsers" :key="user.id" :value="user.id">
-                                        {{ user.name }} — {{ user.role }}
+                                    <option v-for="perm in getApproversForLevel(index + 1)"
+                                            :key="perm.id ?? perm.userId"
+                                            :value="perm.userId">
+                                        {{ perm.userName }}
                                     </option>
                                 </select>
                                 <p class="mt-1 text-xs text-gray-500">
@@ -493,12 +495,12 @@ const PurchaseOrderView = {
             showItemDropdown: false,
             highlightedItemIndex: 0,
 
-            // Approval workflow (loaded from /api/v1/approval-settings?formType=1)
+            // Approval workflow (loaded from /api/v1/approval-settings?formType=1 & /api/v1/approver-permissions?formType=1)
             formType: 1,
             approvalRequired: false,
             numOfRequiredApprovalUsers: 0,
-            approvers: [],          // [{ userId: '' }, ...] — one entry per required stage
-            approvalUsers: [],      // populated from the users endpoint
+            approvers: [],              // [{ userId: '' }, ...] — one entry per required stage
+            approverPermissions: [],    // populated from /api/v1/approver-permissions?formType=1
 
             searchQuery: {
                 purchaseOrderNo: '',
@@ -521,7 +523,8 @@ const PurchaseOrderView = {
             backendUrl: 'http://localhost:8081/api/v1/purchase-orders',
             supplierUrl: 'http://localhost:8081/api/v1/business-partners',
             itemUrl: 'http://localhost:8081/api/v1/items',
-            approvalSettingsUrl: 'http://localhost:8081/api/v1/approval-settings'
+            approvalSettingsUrl: 'http://localhost:8081/api/v1/approval-settings',
+            approverPermissionsUrl: 'http://localhost:8081/api/v1/approver-permissions'
         };
     },
     computed: {
@@ -551,6 +554,7 @@ const PurchaseOrderView = {
         document.addEventListener('click', this.handleOutsideSearchClick);
         this.fetchSuppliers();
         this.fetchApprovalSettings();
+        this.fetchApproverPermissions();
         this.searchPurchaseOrders();
     },
     beforeUnmount() {
@@ -615,6 +619,35 @@ const PurchaseOrderView = {
             } catch (error) {
                 console.error('Failed to fetch approval settings:', error);
             }
+        },
+
+        async fetchApproverPermissions() {
+            try {
+                const url = new URL(this.approverPermissionsUrl);
+                url.searchParams.append('formType', String(this.formType));
+
+                const response = await fetch(url.toString(), {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    console.error('Failed to load approver permissions:', result.message);
+                    this.approverPermissions = [];
+                    return;
+                }
+
+                const list = Array.isArray(result) ? result : (result.data || []);
+                this.approverPermissions = Array.isArray(list) ? list : [];
+            } catch (error) {
+                console.error('Failed to fetch approver permissions:', error);
+                this.approverPermissions = [];
+            }
+        },
+
+        getApproversForLevel(level) {
+            return this.approverPermissions.filter(perm => Number(perm.level) === Number(level));
         },
 
         syncApproversArray() {
@@ -969,18 +1002,21 @@ const PurchaseOrderView = {
         },
 
         /**
-         * Build the approvers payload: userId + approverLevel (1-based index).
-         * approverLevel is derived from the slot's position (card 0 → level 1),
-         * so it always matches the UI ordering.
+         * Build Map<Long, Integer> payload shape:
+         * { "<userId>": <level> }
          */
-        buildApproversPayload() {
-            if (!this.approvalRequired) return [];
-            return this.approvers
-                .map((a, index) => ({
-                    userId: parseInt(a.userId),
-                    approverLevel: index + 1
-                }))
-                .filter(a => Number.isFinite(a.userId) && a.userId > 0);
+        buildApprovalUserIdAndLevelPayload() {
+            if (!this.approvalRequired) return {};
+
+            return this.approvers.reduce((acc, approver, index) => {
+                const userId = Number(approver.userId);
+                const level = index + 1;
+
+                if (Number.isInteger(userId) && userId > 0) {
+                    acc[String(userId)] = level;
+                }
+                return acc;
+            }, {});
         },
 
         async createPurchaseOrder() {
@@ -991,7 +1027,7 @@ const PurchaseOrderView = {
                     discountRate: this.getDiscountRate(this.form.discountRate),
                     remark: this.form.remark,
                     formSubmit: this.form.formSubmit,
-                    approvers: this.buildApproversPayload(),
+                    approvalUserIdAndLevel: this.buildApprovalUserIdAndLevelPayload(),
                     itemList: this.form.itemList.map(item => ({
                         itemId: parseInt(item.itemId),
                         unitId: item.unitId || 1,
@@ -1032,7 +1068,7 @@ const PurchaseOrderView = {
                     discountRate: this.getDiscountRate(this.form.discountRate),
                     remark: this.form.remark,
                     formSubmit: this.form.formSubmit,
-                    approvers: this.buildApproversPayload(),
+                    approvalUserIdAndLevel: this.buildApprovalUserIdAndLevelPayload(),
                     itemList: this.form.itemList.map(item => ({
                         itemId: parseInt(item.itemId),
                         unitId: item.unitId || 1,

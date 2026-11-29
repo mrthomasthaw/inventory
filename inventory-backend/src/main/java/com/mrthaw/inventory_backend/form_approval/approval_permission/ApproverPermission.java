@@ -1,28 +1,28 @@
-package com.mrthaw.inventory_backend.approval;
+package com.mrthaw.inventory_backend.form_approval.approval_permission;
 
 import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
+import com.mrthaw.inventory_backend.master_data.user_account.entity.UserAccount;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-
-@Table(name = "approval_setting")
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Entity
-public class ApprovalSetting extends AuditingEntity {
+public class ApproverPermission extends AuditingEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne
+    private UserAccount approver;
+
+    private Integer level;
+
     private Integer formType;
-
-    private boolean approvalRequired;
-
-    private Integer numOfRequiredApprovers;
 }

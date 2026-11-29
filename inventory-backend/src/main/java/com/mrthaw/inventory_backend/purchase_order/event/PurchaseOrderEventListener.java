@@ -1,7 +1,10 @@
 package com.mrthaw.inventory_backend.purchase_order.event;
 
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
+import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalEvent;
+import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewedEvent;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedSubmittedEvent;
+import com.mrthaw.inventory_backend.purchase_order.mapper.PurchaseOrderMapper;
 import com.mrthaw.inventory_backend.purchase_order.service.PurchaseOrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,5 +26,12 @@ public class PurchaseOrderEventListener {
             return;
 
         purchaseOrderService.updatePurchaseOrderOnGRNSubmit(event.referenceFormNo(), event.itemList(), event.grnFormStatus());
+    }
+
+    @EventListener
+    public void handleFormApprovalEvent(ApprovalReviewedEvent event) {
+        log.info("PO form approval event ");
+
+        purchaseOrderService.onFormApprovalDone(PurchaseOrderMapper.toFormApprovalEvent(event));
     }
 }
