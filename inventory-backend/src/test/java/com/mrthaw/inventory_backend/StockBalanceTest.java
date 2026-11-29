@@ -48,9 +48,6 @@ public class StockBalanceTest {
             transactionTemplate.execute((status)-> {
                 executorService.submit(() -> {
                     System.out.println(Thread.currentThread().getName() + ".... running .....");
-                    stockBalanceService.updateStockBalanceAvailableQty(3L, List.of(
-                            new GoodsReceivedEventItem(5L, null, BigDecimal.valueOf(10))
-                    ));
                 });
 
                 return "okay";

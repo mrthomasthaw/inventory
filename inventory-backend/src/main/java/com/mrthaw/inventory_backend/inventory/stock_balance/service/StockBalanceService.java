@@ -4,6 +4,7 @@ import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
 import com.mrthaw.inventory_backend.inventory.stock_balance.dto.StockBalanceResponseDto;
 import com.mrthaw.inventory_backend.inventory.stock_balance.dto.StockBalanceSearchRequestDto;
+import com.mrthaw.inventory_backend.inventory.stock_balance.event.StockTransactionEvent;
 
 import java.util.List;
 
@@ -11,5 +12,5 @@ public interface StockBalanceService {
 
     PageResult<StockBalanceResponseDto> searchStockBalances(StockBalanceSearchRequestDto searchDto);
 
-    void updateStockBalanceAvailableQty(Long businessLocationId, List<GoodsReceivedEventItem> goodsReceivedEventItems);
+    void handleStockIn(StockTransactionEvent stockEvent);
 }

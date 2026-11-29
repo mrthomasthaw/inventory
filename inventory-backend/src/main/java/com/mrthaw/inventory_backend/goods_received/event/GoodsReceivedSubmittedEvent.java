@@ -10,6 +10,7 @@ public record GoodsReceivedSubmittedEvent(
         List<GoodsReceivedEventItem> itemList,
         Integer grnFormStatus,
         Long businessLocationId,
+        int transactionType,
         LocalDateTime createdTime
 ) {
 }

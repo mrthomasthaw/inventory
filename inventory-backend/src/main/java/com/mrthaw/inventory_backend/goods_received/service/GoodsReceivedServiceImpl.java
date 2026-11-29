@@ -13,11 +13,13 @@ import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.goods_received.dto.*;
 import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceived;
 
+import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceivedItem;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedSubmittedEvent;
 import com.mrthaw.inventory_backend.goods_received.jpa_specification.GoodsReceivedSpecification;
 import com.mrthaw.inventory_backend.goods_received.mapper.GoodsReceivedMapper;
 import com.mrthaw.inventory_backend.goods_received.repo.GoodsReceivedRepo;
+import com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType;
 import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 
 import com.mrthaw.inventory_backend.purchase_order.api.PurchaseOrderApi;
@@ -115,6 +117,12 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
             goodsReceived.setGoodsReceivedNo(formNoSequenceService.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()));
             goodsReceived.setFormStatus(evaluateFormStatus());
 
+            System.out.println("items : " + goodsReceived.getItems().size());
+
+            for(GoodsReceivedItem item : goodsReceived.getItems()) {
+                System.out.println("qty : " + item.getQty());
+            }
+            
             applicationEventPublisher.publishEvent(
                     new GoodsReceivedSubmittedEvent(
                             goodsReceived.getId(),
@@ -125,6 +133,7 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
                                     .toList(),
                             goodsReceived.getFormStatus(),
                             goodsReceived.getBusinessLocation().getId(),
+                            StockTransactionType.TRANSACTION_IN.getCode(),
                             goodsReceived.getCreatedTime())
             );
         }
@@ -228,6 +237,7 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
                                     .toList(),
                             goodsReceived.getFormStatus(),
                             goodsReceived.getBusinessLocation().getId(),
+                            StockTransactionType.TRANSACTION_IN.getCode(),
                             goodsReceived.getCreatedTime())
             );
         }

@@ -1,18 +1,20 @@
 package com.mrthaw.inventory_backend.inventory.stock_balance.entity;
 
-import com.mrthaw.inventory_backend.common.entity.BaseEntity;
-import com.mrthaw.inventory_backend.inventory.stock_balance.aop.TestAnn;
+import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
 import com.mrthaw.inventory_backend.master_data.batch.entity.Batch;
 import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import lombok.*;
-import lombok.experimental.SuperBuilder;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.math.BigDecimal;
 
-@SuperBuilder
+
+@Audited
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -23,18 +25,21 @@ import java.math.BigDecimal;
             @UniqueConstraint(
                     columnNames = {"item_id", "business_location_id"})
         })
-public class StockBalance extends BaseEntity {
+public class StockBalance extends AuditingEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @ManyToOne(optional = false)
     private Item item;
 
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @ManyToOne
     private Batch batch;
 
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @ManyToOne(optional = false)
     private BusinessLocation businessLocation;
 
@@ -52,7 +57,6 @@ public class StockBalance extends BaseEntity {
 
         this.availableQty = this.availableQty.add(qty);
     }
-
 
     public void addPendingQty(BigDecimal qty) {
         if(qty == null) qty = BigDecimal.ZERO;

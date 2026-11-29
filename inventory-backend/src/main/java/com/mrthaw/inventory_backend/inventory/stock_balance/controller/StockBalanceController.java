@@ -5,6 +5,7 @@ import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
 import com.mrthaw.inventory_backend.inventory.stock_balance.dto.StockBalanceResponseDto;
 import com.mrthaw.inventory_backend.inventory.stock_balance.dto.StockBalanceSearchRequestDto;
+import com.mrthaw.inventory_backend.inventory.stock_balance.event.StockTransactionEvent;
 import com.mrthaw.inventory_backend.inventory.stock_balance.service.StockBalanceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -36,9 +37,6 @@ public class StockBalanceController {
         for(int i = 0; i < 3; i++){
             executorService.submit(() -> {
                 System.out.println(Thread.currentThread().getName() + ".... running .....");
-                stockBalanceService.updateStockBalanceAvailableQty(3L, List.of(
-                        new GoodsReceivedEventItem(5L, null, BigDecimal.valueOf(10))
-                ));
             });
         }
 

@@ -89,21 +89,17 @@
 			<scope>test</scope>
 		</dependency>
 
+
+		<dependency>
+			<groupId>org.springframework.data</groupId>
+			<artifactId>spring-data-envers</artifactId>
+		</dependency>
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-aspectj</artifactId>
 		</dependency>
 
-<!--		<dependency>-->
-<!--			<groupId>org.springframework.boot</groupId>-->
-<!--			<artifactId>spring-boot-starter-aop</artifactId>-->
-<!--		</dependency>-->
-
-<!--		<dependency>-->
-<!--			<groupId>org.springframework</groupId>-->
-<!--			<artifactId>spring-aspects</artifactId>-->
-<!--			<version>7.1.0</version>-->
-<!--		</dependency>-->
 	</dependencies>
 
 	<dependencyManagement>
@@ -128,6 +124,48 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
 			</plugin>
+
+			<!-- aspectj compiler for intercepting and modifying byte code for aop codes
+			     By using this, make sure lombok will recognize the aspectj compiler to make it work
+			-->
+<!--			<plugin>-->
+<!--				<groupId>dev.aspectj</groupId>-->
+<!--				<artifactId>aspectj-maven-plugin</artifactId>-->
+<!--				<version>1.14</version>-->
+<!--				<dependencies>-->
+<!--					<dependency>-->
+<!--						<groupId>org.aspectj</groupId>-->
+<!--						<artifactId>aspectjtools</artifactId>-->
+<!--						<version>${aspectj.version}</version>-->
+<!--					</dependency>-->
+<!--				</dependencies>-->
+<!--				<configuration>-->
+<!--					<complianceLevel>21</complianceLevel>-->
+<!--					<source>21</source>-->
+<!--					<target>21</target>-->
+<!--					<showWeaveInfo>true</showWeaveInfo>-->
+<!--					<verbose>true</verbose>-->
+
+<!--					&lt;!&ndash;Make lombok recognize the aspectj compiler so lombok will work&ndash;&gt;-->
+<!--					<forceAjcCompile>true</forceAjcCompile>-->
+<!--					<sources/>-->
+<!--					<weaveDirectories>-->
+<!--						<weaveDirectory>${project.build.directory}/classes</weaveDirectory>-->
+<!--					</weaveDirectories>-->
+<!--					&lt;!&ndash;Make lombok recognize the aspectj compiler so lombok will work&ndash;&gt;-->
+<!--				</configuration>-->
+<!--				<executions>-->
+<!--					<execution>-->
+<!--						<goals>-->
+<!--							&lt;!&ndash; use this goal to weave all your main classes &ndash;&gt;-->
+<!--							<goal>compile</goal>-->
+
+<!--							&lt;!&ndash; use this goal to weave all your test classes &ndash;&gt;-->
+<!--							<goal>test-compile</goal>-->
+<!--						</goals>-->
+<!--					</execution>-->
+<!--				</executions>-->
+<!--			</plugin>-->
 		</plugins>
 	</build>
 

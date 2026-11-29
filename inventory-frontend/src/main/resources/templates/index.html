@@ -32,6 +32,7 @@
       <router-link to="/goods-issueds" class="hover:bg-indigo-700 px-3 py-2 rounded-md transition font-medium">Goods Issued</router-link>
       <router-link to="/business-locations" class="hover:bg-indigo-700 px-3 py-2 rounded-md transition font-medium">Business Location</router-link>
       <router-link to="/stock-balances" class="hover:bg-indigo-700 px-3 py-2 rounded-md transition font-medium">Stock Balance</router-link>
+      <router-link to="/stock-histories" class="hover:bg-indigo-700 px-3 py-2 rounded-md transition font-medium">Stock History</router-link>
     </div>
   </nav>
 
@@ -56,6 +57,7 @@
 <script src="/js/components/goods-issueds.js"></script>
 <script src="/js/components/business-locations.js"></script>
 <script src="/js/components/stock-balances.js"></script>
+<script src="/js/components/stock-histories.js"></script>
 
 <!-- Configure Router and Mount App -->
 <script>
@@ -73,6 +75,7 @@
     { path: '/goods-issueds', component: GoodsIssuedView },
     { path: '/business-locations', component: BusinessLocationView },
     { path: '/stock-balances', component: StockBalanceView },
+    { path: '/stock-histories', component: StockHistoryView },
     { path: '/', redirect: '/home' } // Auto-redirect root to home
   ];
 

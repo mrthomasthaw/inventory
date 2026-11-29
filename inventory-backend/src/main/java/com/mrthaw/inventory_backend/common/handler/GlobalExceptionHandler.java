@@ -15,11 +15,11 @@ import java.util.List;
 public class GlobalExceptionHandler {
 
 
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    @ExceptionHandler(Exception.class)
-    public ApiResponse<Void> handleException(Exception er) {
-        return ApiResponse.internalServerError();
-    }
+//    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+//    @ExceptionHandler(Exception.class)
+//    public ApiResponse<Void> handleException(Exception er) {
+//        return ApiResponse.internalServerError();
+//    }
 
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MethodArgumentNotValidException.class)
