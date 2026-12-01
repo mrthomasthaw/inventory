@@ -115,7 +115,7 @@ const PurchaseOrderView = {
                                                   'bg-green-100 text-green-800': getStatusCode(po.formStatus) === 1,
                                                   'bg-blue-100 text-blue-800': getStatusCode(po.formStatus) === 2,
                                                   'bg-purple-100 text-purple-800': getStatusCode(po.formStatus) === 3,
-                                                  'bg-amber-100 text-amber-800': getStatusCode(po.formStatus) === 21
+                                                  'bg-amber-100 text-amber-800': getStatusCode(po.formStatus) === 21 || getStatusCode(po.formStatus) === 83
                                               }">
                                             {{ getStatusLabel(po.formStatus) }}
                                         </span>
@@ -413,7 +413,7 @@ const PurchaseOrderView = {
                 </div>
                 
                 <!-- Approval Workflow -->
-                <div v-if="approvalRequired && form.showSaveBtn" class="space-y-4">
+                <div v-if="approvalRequired" class="space-y-4">
                     <div v-for="(approver, index) in approvers"
                          :key="index"
                          class="bg-gray-50 p-4 rounded-xl border border-gray-200">
@@ -432,6 +432,7 @@ const PurchaseOrderView = {
                                 </label>
                                 <select v-model.number="approver.userId"
                                         required
+                                        :disabled="!form.showSaveBtn"
                                         class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
                                     <option value="" disabled>Select Approval User</option>
                                     <option v-for="perm in getApproversForLevel(index + 1)"
@@ -444,6 +445,16 @@ const PurchaseOrderView = {
                                     Select the authorized user for approval stage {{ index + 1 }}.
                                 </p>
                             </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-gray-200/70">
+                            <p v-if="approver.approvalStatus === null || approver.approvalStatus === undefined"
+                               class="text-xs italic text-gray-400">
+                                No approval decision recorded yet for this stage.
+                            </p>
+                            <p v-else class="text-xs italic text-gray-500">
+                                Review status: <span class="font-semibold">{{ approver.approvalStatus }}</span>
+                                <span v-if="approver.reviewedTime"> • {{ formatDate(approver.reviewedTime) }}</span>
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -499,7 +510,7 @@ const PurchaseOrderView = {
             formType: 1,
             approvalRequired: false,
             numOfRequiredApprovalUsers: 0,
-            approvers: [],              // [{ userId: '' }, ...] — one entry per required stage
+            approvers: [],              // [{ userId, approvalStatus, reviewedTime }, ...] — one entry per required stage
             approverPermissions: [],    // populated from /api/v1/approver-permissions?formType=1
 
             searchQuery: {
@@ -524,7 +535,8 @@ const PurchaseOrderView = {
             supplierUrl: 'http://localhost:8081/api/v1/business-partners',
             itemUrl: 'http://localhost:8081/api/v1/items',
             approvalSettingsUrl: 'http://localhost:8081/api/v1/approval-settings',
-            approverPermissionsUrl: 'http://localhost:8081/api/v1/approver-permissions'
+            approverPermissionsUrl: 'http://localhost:8081/api/v1/approver-permissions',
+            approvalsUrl: 'http://localhost:8081/api/v1/approvals'
         };
     },
     computed: {
@@ -646,6 +658,45 @@ const PurchaseOrderView = {
             }
         },
 
+        /**
+         * GET /api/v1/approvals?formId=<id>&formType=<formType>
+         *
+         * Response: ApiResponse<ApprovalResponseDto>
+         * {
+         *   data: {
+         *     id, formNo, formId, formType,
+         *     approvalReviewList: [ { id, approverId, level, approvalStatus, reviewedTime } ]
+         *   }
+         * }
+         *
+         * Returns the ApprovalResponseDto (or null on failure).
+         */
+        async fetchApprovalsForForm(formId, formType) {
+            if (!formId || !formType) return null;
+
+            try {
+                const url = new URL(this.approvalsUrl);
+                url.searchParams.append('formId', formId);
+                url.searchParams.append('formType', formType);
+
+                const response = await fetch(url.toString(), {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    console.error('Failed to load approvals:', result.message);
+                    return null;
+                }
+
+                return result.data || null;
+            } catch (error) {
+                console.error('Failed to fetch approvals:', error);
+                return null;
+            }
+        },
+
         getApproversForLevel(level) {
             return this.approverPermissions.filter(perm => Number(perm.level) === Number(level));
         },
@@ -654,7 +705,11 @@ const PurchaseOrderView = {
             const needed = this.numOfRequiredApprovalUsers;
             const next = [];
             for (let i = 0; i < needed; i++) {
-                next.push(this.approvers[i] || { userId: '' });
+                next.push(this.approvers[i] || {
+                    userId: '',
+                    approvalStatus: null,
+                    reviewedTime: null
+                });
             }
             this.approvers = next;
         },
@@ -876,7 +931,7 @@ const PurchaseOrderView = {
             // Reset approvers to a fresh empty set for this PO
             this.approvers = Array.from(
                 { length: this.numOfRequiredApprovalUsers },
-                () => ({ userId: '' })
+                () => ({ userId: '', approvalStatus: null, reviewedTime: null })
             );
             this.isFormOpen = true;
         },
@@ -912,17 +967,33 @@ const PurchaseOrderView = {
                         }))
                     };
 
-                    // Restore saved approvers if the API returns them; else reset fresh
-                    const savedApprovers = data.approvers || data.approvalUserList || [];
-                    this.approvers = savedApprovers.length
-                        ? savedApprovers
-                            .slice()
-                            .sort((a, b) => (a.approverLevel || 0) - (b.approverLevel || 0))
-                            .map(a => ({ userId: a.userId ?? '' }))
-                        : Array.from(
-                            { length: this.numOfRequiredApprovalUsers },
-                            () => ({ userId: '' })
-                        );
+                    // 1. Start with an empty approvers array sized to the required count
+                    this.approvers = Array.from(
+                        { length: this.numOfRequiredApprovalUsers },
+                        () => ({ userId: '', approvalStatus: null, reviewedTime: null })
+                    );
+
+                    // 2. Only fetch saved approvers when approval is required.
+                    //    Endpoint: GET /api/v1/approvals?formId=<id>&formType=1
+                    //    Response: ApiResponse<ApprovalResponseDto>
+                    //    ApprovalResponseDto.approvalReviewList: [{ id, approverId, level, approvalStatus, reviewedTime }]
+                    if (this.approvalRequired && this.numOfRequiredApprovalUsers > 0) {
+                        const approvalData = await this.fetchApprovalsForForm(data.id, this.formType);
+                        const reviewList = approvalData?.approvalReviewList || [];
+
+                        // Map each review DTO to its matching approval card.
+                        // `level` is 1-based; `approvers` is 0-based.
+                        reviewList.forEach(review => {
+                            const idx = Number(review.level) - 1;
+                            if (idx >= 0 && idx < this.approvers.length) {
+                                this.approvers[idx] = {
+                                    userId: review.approverId != null ? Number(review.approverId) : '',
+                                    approvalStatus: review.approvalStatus ?? null,
+                                    reviewedTime: review.reviewedTime || null
+                                };
+                            }
+                        });
+                    }
 
                     this.isFormOpen = true;
                 }

@@ -2,6 +2,7 @@ package com.mrthaw.inventory_backend.purchase_order.mapper;
 
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
+import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
 import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewedEvent;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
@@ -105,8 +106,20 @@ public class PurchaseOrderMapper {
 
     public static PurchaseOrderFormApprovalEvent toFormApprovalEvent(ApprovalReviewedEvent event) {
         return new PurchaseOrderFormApprovalEvent(
+                null,
+                null,
                 event.formNo(),
                 event.approvalStatus()
+        );
+    }
+
+    public static PurchaseOrderFormApprovalEvent toFormApprovalEvent(ApprovalReviewCompletionEvent event) {
+        return new PurchaseOrderFormApprovalEvent(
+                event.formId(),
+                event.formType(),
+                null,
+                event.approvalStatus()
+
         );
     }
 }

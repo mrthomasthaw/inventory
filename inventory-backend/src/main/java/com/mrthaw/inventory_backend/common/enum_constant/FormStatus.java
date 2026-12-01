@@ -16,7 +16,8 @@ public enum FormStatus {
     PROCESSING(2, "Processing"), // when the form is being processed with related documents such as goods receipt for purchase order, goods issued for sale order
     COMPLETE(3, "Complete"),
     CANCEL(4, "Cancel"),
-    DRAFT(21, "Draft");
+    DRAFT(21, "Draft"),
+    REJECT(8, "Reject"),;
 
 
     int code;

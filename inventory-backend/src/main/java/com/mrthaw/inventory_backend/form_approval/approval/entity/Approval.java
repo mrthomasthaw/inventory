@@ -1,13 +1,17 @@
 package com.mrthaw.inventory_backend.form_approval.approval.entity;
 
 import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
-import com.mrthaw.inventory_backend.master_data.user_account.entity.UserAccount;
+import com.mrthaw.inventory_backend.form_approval.approval.enum_constant.ApprovalStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.envers.Audited;
-import org.hibernate.envers.RelationTargetAuditMode;
+import org.hibernate.type.SqlTypes;
 
-import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 
 @Audited
@@ -16,7 +20,9 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Getter
 @Setter
-@Table(name = "approval")
+@Table(name = "approval", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"reference_form_Id", "form_type"})
+})
 @Entity
 public class Approval extends AuditingEntity {
 
@@ -24,18 +30,75 @@ public class Approval extends AuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    @ManyToOne
-    private UserAccount approvalUser;
+    private Long referenceFormId; // in case of saving forms with draft state
 
-    private Integer approverLevel;
+    private Integer formType; // in case of saving forms with draft state
 
-    private String referenceFormNo;
+    @JdbcTypeCode(SqlTypes.JSON)
+    private Map<String, Object> referenceEntity;
 
-    private Integer approverStatus;
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    @Builder.Default
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "approval")
+    List<ApprovalReview> approvalReviews = new ArrayList<>();
 
-    private LocalDateTime reviewedTime;
+    private String currentApprovalStatus;
 
-    private String remark;
+    void addApprovalReview(ApprovalReview approvalReview) {
+        approvalReview.setApproval(this);
 
+        approvalReviews.add(approvalReview);
+    }
+
+    public List<ApprovalReview> getApprovalReviews() {
+        return Collections.unmodifiableList(approvalReviews);
+    }
+
+    public void addAllApprovalReviews(List<ApprovalReview> reviewList) {
+        reviewList.forEach(this::addApprovalReview);
+    }
+
+    public void removeAllApprovalReviews() {
+        approvalReviews.clear();
+    }
+
+    public void updateCurrentApprovalStatus() {
+        int currentApprovalStatus = -1;
+        int currentLevel = -1;
+
+        List<ApprovalReview> reviews = approvalReviews.stream()
+                .sorted((a, b) -> a.getApproverLevel().compareTo(b.getApproverLevel())) // level asc
+                .toList();
+
+
+        for(ApprovalReview approvalReview : reviews) {
+            if(approvalReview.getApproverStatus() == null)
+                break;
+
+            currentApprovalStatus = approvalReview.getApproverStatus();
+            currentLevel = approvalReview.getApproverLevel();
+        }
+
+        String approvalStatus = ApprovalStatus.getByCode(currentApprovalStatus)
+                .map(ApprovalStatus::getDesc)
+                .orElse("");
+
+        this.currentApprovalStatus = currentLevel + " Level " + approvalStatus;
+    }
+
+    public boolean hasNextApproval(Long currentApproverId, Integer currentApproverLevel) {
+
+        for(ApprovalReview review : approvalReviews) {
+            if(review.getApprovalUser().getId().equals(currentApproverId))
+                continue;
+
+            if(currentApproverLevel < review.getApproverLevel()) {
+                // has next level approval
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

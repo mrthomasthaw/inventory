@@ -1,7 +1,8 @@
 package com.mrthaw.inventory_backend.purchase_order.event;
 
+import com.mrthaw.inventory_backend.common.enum_constant.FormType;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
-import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalEvent;
+import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
 import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewedEvent;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedSubmittedEvent;
 import com.mrthaw.inventory_backend.purchase_order.mapper.PurchaseOrderMapper;
@@ -29,9 +30,13 @@ public class PurchaseOrderEventListener {
     }
 
     @EventListener
-    public void handleFormApprovalEvent(ApprovalReviewedEvent event) {
-        log.info("PO form approval event ");
+    public void handleFormApprovalCompletionEvent(ApprovalReviewCompletionEvent event) {
+        log.info("PO form approval completion event ");
+
+        if(! event.formType().equals(FormType.PURCHASE_ORDER.getCode()))
+            return;
 
         purchaseOrderService.onFormApprovalDone(PurchaseOrderMapper.toFormApprovalEvent(event));
     }
+
 }

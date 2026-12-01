@@ -4,6 +4,8 @@ import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
 import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -11,7 +13,7 @@ import java.util.Collections;
 import java.util.List;
 
 
-
+@Audited
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -32,6 +34,7 @@ public class GoodsReceived extends AuditingEntity {
 
     private Integer formStatus;
 
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @ManyToOne
     private BusinessLocation businessLocation;
 

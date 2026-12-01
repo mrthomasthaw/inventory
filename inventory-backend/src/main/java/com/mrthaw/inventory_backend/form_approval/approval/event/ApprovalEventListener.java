@@ -1,8 +1,9 @@
 package com.mrthaw.inventory_backend.form_approval.approval.event;
 
-import com.mrthaw.inventory_backend.form_approval.approval.ApprovalMapper;
-import com.mrthaw.inventory_backend.form_approval.approval.ApprovalService;
-import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderSubmitEvent;
+import com.mrthaw.inventory_backend.form_approval.approval.mapper.ApprovalMapper;
+import com.mrthaw.inventory_backend.form_approval.approval.service.ApprovalService;
+import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
+import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderSaveEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -15,10 +16,16 @@ public class ApprovalEventListener {
 
     private final ApprovalService approvalService;
 
-    @EventListener
-    public void createApprovalOnPurchaseOrderSubmit(PurchaseOrderSubmitEvent event) {
-        log.info("purchase order submit event");
+    private final ApprovalSettingApi approvalSettingApi;
 
-        approvalService.createApproval(ApprovalMapper.toApprovalEvent(event));
+    @EventListener
+    public void createApprovalOnPurchaseOrderSave(PurchaseOrderSaveEvent event) {
+        log.info("purchase order save event");
+
+        if(! approvalSettingApi.isApprovalRequired(event.formType())) {
+            return;
+        }
+
+        approvalService.handleApprovalCreation(ApprovalMapper.toApprovalEvent(event));
     }
 }
