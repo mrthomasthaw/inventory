@@ -1,5 +1,6 @@
 package com.mrthaw.inventory_backend.common.enum_constant;
 
+import jakarta.websocket.CloseReason;
 import lombok.Getter;
 
 import javax.tools.Diagnostic;
@@ -13,8 +14,8 @@ public enum ApiResponseCode {
     INTERNAL_SERVER_ERROR(-15, "internal server error"),
     INVALID_FORM_STATUS(-49, "invalid form status"),
     ITEM_QTY_EXCEED(-87, "item qty exceed"),
-    ITEM_MISMATCH(-47, "item mismatch");
-
+    ITEM_MISMATCH(-47, "item mismatch"),
+    APPROVAL_ERROR(-982, "approval error occurs"),;
     int code;
     String desc;
 

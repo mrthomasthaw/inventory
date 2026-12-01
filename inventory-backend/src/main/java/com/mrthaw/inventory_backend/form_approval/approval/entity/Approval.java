@@ -30,6 +30,8 @@ public class Approval extends AuditingEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String referenceFormNo;
+
     private Long referenceFormId; // in case of saving forms with draft state
 
     private Integer formType; // in case of saving forms with draft state

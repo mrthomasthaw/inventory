@@ -2,8 +2,10 @@ package com.mrthaw.inventory_backend.form_approval.approval.service;
 
 
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
+import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.form_approval.approval.dto.ApprovalRequestDto;
 import com.mrthaw.inventory_backend.form_approval.approval.dto.ApprovalResponseDto;
+import com.mrthaw.inventory_backend.form_approval.approval.dto.ApprovalSearchRequestDto;
 import com.mrthaw.inventory_backend.form_approval.approval.entity.Approval;
 import com.mrthaw.inventory_backend.form_approval.approval.entity.ApprovalReview;
 import com.mrthaw.inventory_backend.form_approval.approval.enum_constant.ApprovalStatus;
@@ -11,7 +13,9 @@ import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalEvent;
 import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
 import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewedEvent;
 import com.mrthaw.inventory_backend.form_approval.approval.exception.AlreadyReviewedForApprovalException;
+import com.mrthaw.inventory_backend.form_approval.approval.exception.ApprovalAlreadyRejectedException;
 import com.mrthaw.inventory_backend.form_approval.approval.exception.PreviousApprovalHasNotReviewedException;
+import com.mrthaw.inventory_backend.form_approval.approval.jpa_specification.ApprovalSpecification;
 import com.mrthaw.inventory_backend.form_approval.approval.mapper.ApprovalMapper;
 import com.mrthaw.inventory_backend.form_approval.approval.repo.ApprovalRepo;
 import com.mrthaw.inventory_backend.form_approval.approval_permission.api.ApprovalPermissionApi;
@@ -19,6 +23,9 @@ import com.mrthaw.inventory_backend.form_approval.approval_permission.exception.
 import com.mrthaw.inventory_backend.master_data.user_account.entity.UserAccount;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -103,33 +110,36 @@ public class ApprovalServiceImpl implements ApprovalService {
         if(! hasPreviousApprovalsReviewed)
             throw new PreviousApprovalHasNotReviewedException("Previous approvals have not reviewed");
 
+        boolean hasRejectedReview = approvalReviewList.stream()
+                        .anyMatch(a -> (a.getApproverStatus() != null && a.getApproverStatus().equals(ApprovalStatus.REJECTED.getCode())));
+
+        if(hasRejectedReview)
+            throw new ApprovalAlreadyRejectedException("This form no already rejected");
+
         approvalReview.setApproverStatus(approvalRequestDto.getApprovalStatus());
         approvalReview.setReviewedTime(LocalDateTime.now());
         approvalReview.setRemark(approvalRequestDto.getRemark());
 
-        //approval.updateCurrentApprovalStatus();
 
-        if(approvalRequestDto.getApprovalStatus().equals(ApprovalStatus.APPROVED.getCode())) {
-
-            applicationEventPublisher.publishEvent(
-                    new ApprovalReviewedEvent(
-                            approvalRequestDto.getFormNo(),
-                            approvalRequestDto.getApprovalStatus(),
-                            approvalRequestDto.getRemark(),
-                            approvalReview.getReviewedTime()
-                    )
-            );
-        }
-
-        boolean hasNextApproval = approval.hasNextApproval(approvalRequestDto.getApproverId(),  approvalRequestDto.getApproverLevel());
-
-        if(! hasNextApproval) {
+        if(approvalRequestDto.getApprovalStatus().equals(ApprovalStatus.REJECTED.getCode())) {
             applicationEventPublisher.publishEvent(new ApprovalReviewCompletionEvent(
                     approvalRequestDto.getFormId(),
                     approvalRequestDto.getFormType(),
                     approvalRequestDto.getApprovalStatus(),
                     approvalReview.getReviewedTime()
             ));
+        }
+        else {
+            boolean hasNextApproval = approval.hasNextApproval(approvalRequestDto.getApproverId(),  approvalRequestDto.getApproverLevel());
+
+            if(! hasNextApproval) {
+                applicationEventPublisher.publishEvent(new ApprovalReviewCompletionEvent(
+                        approvalRequestDto.getFormId(),
+                        approvalRequestDto.getFormType(),
+                        approvalRequestDto.getApprovalStatus(),
+                        approvalReview.getReviewedTime()
+                ));
+            }
         }
     }
 
@@ -142,10 +152,10 @@ public class ApprovalServiceImpl implements ApprovalService {
     }
 
     @Override
-    public List<ApprovalResponseDto> searchApprovals(Long approverId, Integer formType) {
-        return approvalRepo.findAlByApproverId(approverId, formType)
-                .stream()
-                .map(ApprovalMapper::toDto)
-                .toList();
+    public PageResult<ApprovalResponseDto> searchApprovals(ApprovalSearchRequestDto searchDto) {
+
+        Page<Approval> page = approvalRepo.findAll(ApprovalSpecification.createSpecification(searchDto), PageResult.createPageable(searchDto, Sort.by("id").descending()));
+
+        return PageResult.toPageResult(page, ApprovalMapper::toDto);
     }
 }

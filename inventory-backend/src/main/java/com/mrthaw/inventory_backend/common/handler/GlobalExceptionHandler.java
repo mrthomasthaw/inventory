@@ -3,6 +3,7 @@ package com.mrthaw.inventory_backend.common.handler;
 import com.mrthaw.inventory_backend.common.exception.*;
 import com.mrthaw.inventory_backend.common.response.ApiResponse;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
+import com.mrthaw.inventory_backend.form_approval.approval.exception.ApprovalException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -14,12 +15,18 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-
+//
 //    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
 //    @ExceptionHandler(Exception.class)
 //    public ApiResponse<Void> handleException(Exception er) {
 //        return ApiResponse.internalServerError();
 //    }
+
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    @ExceptionHandler(ApprovalException.class)
+    public ApiResponse<String> handleException(ApprovalException er) {
+        return ApiResponse.approvalError(er);
+    }
 
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MethodArgumentNotValidException.class)

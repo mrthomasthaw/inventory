@@ -1,6 +1,8 @@
 package com.mrthaw.inventory_backend.form_approval.approval_permission.exception;
 
-public class ApprovalPermissionDeniedException extends RuntimeException {
+import com.mrthaw.inventory_backend.form_approval.approval.exception.ApprovalException;
+
+public class ApprovalPermissionDeniedException extends ApprovalException {
 
     public ApprovalPermissionDeniedException(String message) {
         super(message);

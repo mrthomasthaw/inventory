@@ -1,5 +1,6 @@
 package com.mrthaw.inventory_backend.common.util;
 
+import com.mrthaw.inventory_backend.form_approval.approval.exception.ApprovalException;
 import org.jspecify.annotations.NonNull;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -49,4 +50,7 @@ public class CommonUtils {
         return discountAmount;
     }
 
+    public static String getMessage(ApprovalException er) {
+        return er.getMessage();
+    }
 }

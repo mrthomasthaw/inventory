@@ -1,8 +1,10 @@
 package com.mrthaw.inventory_backend.form_approval.approval.controller;
 
 import com.mrthaw.inventory_backend.common.response.ApiResponse;
+import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.form_approval.approval.dto.ApprovalRequestDto;
 import com.mrthaw.inventory_backend.form_approval.approval.dto.ApprovalResponseDto;
+import com.mrthaw.inventory_backend.form_approval.approval.dto.ApprovalSearchRequestDto;
 import com.mrthaw.inventory_backend.form_approval.approval.service.ApprovalService;
 import com.mrthaw.inventory_backend.form_approval.approval.exception.AlreadyReviewedForApprovalException;
 import lombok.RequiredArgsConstructor;
@@ -32,9 +34,8 @@ public class ApprovalController {
         return ApiResponse.success();
     }
 
-    @GetMapping("/search")
-    public ApiResponse<List<ApprovalResponseDto>> searchApprovals(@RequestParam("approverId") Long approverId,
-                                                                  @RequestParam("formType") Integer formType) {
-        return ApiResponse.success(approvalService.searchApprovals(approverId, formType));
+    @PostMapping("/search")
+    public ApiResponse<PageResult<ApprovalResponseDto>> searchApprovals(@RequestBody ApprovalSearchRequestDto searchDto) {
+        return ApiResponse.success(approvalService.searchApprovals(searchDto));
     }
 }

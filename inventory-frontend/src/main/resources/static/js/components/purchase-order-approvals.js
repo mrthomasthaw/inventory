@@ -452,8 +452,8 @@ const PurchaseOrderApprovalView = {
 
         buildApprovalSearchUrl() {
             const url = new URL(this.approvalSearchUrl);
-            url.searchParams.set('formType', String(this.activeFormType));
-            url.searchParams.set('approverId', String(this.activeApproverId));
+            // url.searchParams.set('formType', String(this.activeFormType));
+            // url.searchParams.set('approverId', String(this.activeApproverId));
             return url.toString();
         },
 
@@ -637,8 +637,12 @@ const PurchaseOrderApprovalView = {
         async searchPurchaseOrdersForApproval() {
             try {
                 const response = await fetch(this.buildApprovalSearchUrl(), {
-                    method: 'GET',
-                    headers: { 'Content-Type': 'application/json' }
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        approverId: this.activeApproverId,
+                        formType: this.activeFormType
+                    })
                 });
 
                 const result = await response.json();

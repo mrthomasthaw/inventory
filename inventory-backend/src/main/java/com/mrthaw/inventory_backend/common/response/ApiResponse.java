@@ -2,6 +2,7 @@ package com.mrthaw.inventory_backend.common.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mrthaw.inventory_backend.common.enum_constant.ApiResponseCode;
+import com.mrthaw.inventory_backend.form_approval.approval.exception.ApprovalException;
 import lombok.Getter;
 
 import java.util.List;
@@ -61,4 +62,7 @@ public class ApiResponse<T> {
         return new ApiResponse<>(ApiResponseCode.ITEM_MISMATCH.getCode(), ApiResponseCode.ITEM_MISMATCH.getDesc(), null);
     }
 
+    public static ApiResponse<String> approvalError(ApprovalException er) {
+        return new ApiResponse<>(ApiResponseCode.APPROVAL_ERROR.getCode(), ApiResponseCode.APPROVAL_ERROR.getDesc(), er.getMessage());
+    }
 }
