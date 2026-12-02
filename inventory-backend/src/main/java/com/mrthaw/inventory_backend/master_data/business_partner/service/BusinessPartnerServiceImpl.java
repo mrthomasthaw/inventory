@@ -78,4 +78,11 @@ public class BusinessPartnerServiceImpl implements BusinessPartnerService {
                 PageResult.createPageable(searchRequestDto, Sort.by("id").descending())), BusinessPartnerResponseDto::toDto);
     }
 
+    @Override
+    public BusinessPartnerResponseDto getBusinessPartner(Long id) {
+        return businessPartnerRepo.findById(id)
+                .map(BusinessPartnerResponseDto::toDto)
+                .orElseThrow(() -> new DataNotFoundException("Business partner not found"));
+    }
+
 }

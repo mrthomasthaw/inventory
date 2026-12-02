@@ -1,5 +1,6 @@
 package com.mrthaw.inventory_backend.purchase_order.dto;
 
+import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
 import com.mrthaw.inventory_backend.common.validator.UniqueItemList;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -19,7 +20,7 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
-public class PurchaseOrderCreateRequestDto {
+public class PurchaseOrderCreateRequestDto extends FormApprovalBasedRequestDto {
 
     @NotNull(message = "Purchase date is required")
     private LocalDate purchaseDate;
@@ -32,10 +33,6 @@ public class PurchaseOrderCreateRequestDto {
     private String discountRate;
 
     private String remark;
-
-    private boolean formSubmit;
-
-    private Map<Long, Integer> approvalUserIdAndLevel;
 
     @Valid
     @NotEmpty(message = "Purchase order item is required")

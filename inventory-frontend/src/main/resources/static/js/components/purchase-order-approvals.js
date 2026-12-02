@@ -77,6 +77,34 @@ const PurchaseOrderApprovalView = {
         <!-- ================= APPROVAL QUEUE & LIST VIEW ================= -->
         <div v-if="!isReviewOpen">
 
+            <!-- Search Filter Bar -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+                <form @submit.prevent="applySearchFilter" class="flex flex-wrap items-end gap-4">
+                    <div class="w-full sm:w-72">
+                        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                            Form No
+                        </label>
+                        <input type="text"
+                               v-model.trim="searchFormNo"
+                               placeholder="Search by Form No..."
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="submit"
+                                class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm transition">
+                            Search
+                        </button>
+                        <button type="button"
+                                @click="resetSearchFilter"
+                                :disabled="!searchFormNo && !appliedFormNo"
+                                class="px-4 py-2 bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 rounded-lg text-sm font-medium transition">
+                            Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+
             <!-- Purchase Order Approval Table Panel with Pagination -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between">
                 <div>
@@ -160,7 +188,7 @@ const PurchaseOrderApprovalView = {
         </div>
 
         <!-- ================= DEDICATED APPROVAL REVIEW FORM VIEW ================= -->
-        <div v-if="isReviewOpen && reviewForm.id" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div v-if="isReviewOpen && reviewForm.id" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
             <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 pb-4 border-b border-gray-200">
                 <div class="flex items-center gap-3">
                     <h2 class="text-xl font-bold text-gray-900">
@@ -177,21 +205,43 @@ const PurchaseOrderApprovalView = {
             </div>
 
             <form @submit.prevent="submitApprovalDecision" class="space-y-6">
-                <!-- Dynamic Reference Entity Attributes (Labels) -->
-                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
-                    <div v-if="reviewForm.referenceEntityAttributes.length === 0" class="text-sm text-gray-400">
-                        No reference attributes available.
+                <!-- Read-Only Purchase Order Card (Matches Create/Edit PO Card Layout) -->
+                <div class="bg-gray-50/70 p-6 rounded-2xl border border-gray-200 space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-800 mb-2">
+                                PO No
+                            </label>
+                            <div class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-100/80 text-sm font-mono font-medium text-gray-800 select-text">
+                                {{ reviewForm.purchaseOrderNo || reviewForm.formNo || '-' }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-800 mb-2">
+                                PO Date
+                            </label>
+                            <div class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-100/80 text-sm text-gray-800 select-text">
+                                {{ reviewForm.purchaseDate || '-' }}
+                            </div>
+                        </div>
                     </div>
-                    <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-                        <div v-for="(attr, idx) in reviewForm.referenceEntityAttributes"
-                             :key="attr.key || idx"
-                             class="flex flex-col gap-1">
-                            <span class="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                                {{ attr.key }}
-                            </span>
-                            <span class="text-sm font-medium text-gray-900 break-words">
-                                {{ formatAttributeValue(attr.value, attr.key) }}
-                            </span>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-800 mb-2">
+                            Supplier
+                        </label>
+                        <div class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-100/80 text-sm text-gray-800 select-text">
+                            {{ isLoadingSupplier ? 'Loading supplier...' : (reviewForm.supplierName || '-') }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-800 mb-2">
+                            Remark
+                        </label>
+                        <div class="min-h-[5.5rem] w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-100/80 text-sm text-gray-800 whitespace-pre-line break-words select-text">
+                            {{ reviewForm.remark || '-' }}
                         </div>
                     </div>
                 </div>
@@ -355,7 +405,10 @@ const PurchaseOrderApprovalView = {
             testApproverId: this.approverId,
             overrideFormType: null,
             overrideApproverId: null,
+            searchFormNo: '',
+            appliedFormNo: '',
             approvalOrders: [],
+            isLoadingSupplier: false,
             availableUnits: [
                 { id: 1, name: 'kg' },
                 { id: 2, name: 'pcs' },
@@ -374,15 +427,19 @@ const PurchaseOrderApprovalView = {
                 formType: null,
                 formNo: '',
                 purchaseOrderNo: '',
+                purchaseDate: '-',
+                supplierId: null,
+                supplierName: '-',
+                remark: '-',
                 discountRate: null,
                 currentLevel: 1,
                 totalLevels: 1,
                 approvalStatus: 'PENDING',
-                referenceEntityAttributes: [],
                 itemList: [],
                 approvalSteps: []
             },
             backendUrl: 'http://localhost:8081/api/v1/purchase-orders',
+            businessPartnerUrl: 'http://localhost:8081/api/v1/business-partners',
             approvalSearchUrl: 'http://localhost:8081/api/v1/approvals/search',
             reviewFormApprovalUrl: 'http://localhost:8081/api/v1/approvals/review-form-approval'
         };
@@ -450,6 +507,19 @@ const PurchaseOrderApprovalView = {
             }
         },
 
+        applySearchFilter() {
+            this.appliedFormNo = (this.searchFormNo || '').trim();
+            this.currentPage = 0;
+            this.searchPurchaseOrdersForApproval();
+        },
+
+        resetSearchFilter() {
+            this.searchFormNo = '';
+            this.appliedFormNo = '';
+            this.currentPage = 0;
+            this.searchPurchaseOrdersForApproval();
+        },
+
         buildApprovalSearchUrl() {
             const url = new URL(this.approvalSearchUrl);
             // url.searchParams.set('formType', String(this.activeFormType));
@@ -463,20 +533,6 @@ const PurchaseOrderApprovalView = {
 
         isRejectedValue(val) {
             return val === 2 || val === '2' || val === 'REJECTED';
-        },
-
-        isDateField(key, val) {
-            const normalizedKey = String(key || '').toLowerCase();
-            if (normalizedKey.includes('date') || normalizedKey.endsWith('at') || normalizedKey.endsWith('time')) {
-                return true;
-            }
-            if (Array.isArray(val) && val.length >= 3 && val.length <= 7 && val.every(n => Number.isInteger(Number(n)))) {
-                const year = Number(val[0]);
-                const month = Number(val[1]);
-                const day = Number(val[2]);
-                return year >= 1900 && year <= 2200 && month >= 1 && month <= 12 && day >= 1 && day <= 31;
-            }
-            return false;
         },
 
         formatDateValue(raw) {
@@ -498,14 +554,16 @@ const PurchaseOrderApprovalView = {
                 const trimmed = raw.trim();
                 if (!trimmed) return '-';
 
-                // Handles "2026, 12, 1" or "2026,12,1"
+                if (/^\d{2}\/\d{2}\/\d{4}$/.test(trimmed)) {
+                    return trimmed;
+                }
+
                 const commaParts = trimmed.split(',').map(p => p.trim());
                 if (commaParts.length >= 3 && commaParts.every(p => /^-?\d+$/.test(p))) {
                     year = Number(commaParts[0]);
                     month = Number(commaParts[1]);
                     day = Number(commaParts[2]);
                 } else {
-                    // Handles ISO "2026-12-01" or "2026-12-01T..." or "2026/12/01"
                     const isoMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
                     if (isoMatch) {
                         year = Number(isoMatch[1]);
@@ -540,37 +598,20 @@ const PurchaseOrderApprovalView = {
             return `${mm}/${dd}/${year}`;
         },
 
-        normalizeAttributes(rawAttrs) {
-            if (!rawAttrs) return [];
-            if (Array.isArray(rawAttrs)) {
-                return rawAttrs
-                    .filter(attr => attr && (attr.key != null || attr.name != null || attr.label != null))
-                    .map(attr => ({
-                        key: attr.key ?? attr.name ?? attr.label,
-                        value: attr.value ?? attr.val ?? ''
-                    }));
+        async fetchBusinessPartnerById(partnerId) {
+            if (!partnerId && partnerId !== 0) return null;
+            try {
+                const response = await fetch(`${this.businessPartnerUrl}/${partnerId}`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (!response.ok) return null;
+                const result = await response.json();
+                return result?.data || null;
+            } catch (error) {
+                console.error(`Failed to fetch business partner #${partnerId}:`, error);
+                return null;
             }
-            if (typeof rawAttrs === 'object') {
-                return Object.entries(rawAttrs).map(([key, value]) => ({
-                    key,
-                    value
-                }));
-            }
-            return [];
-        },
-
-        formatAttributeValue(val, key = '') {
-            if (val === null || val === undefined || val === '') return '-';
-            if (this.isDateField(key, val)) {
-                return this.formatDateValue(val);
-            }
-            if (Array.isArray(val)) {
-                return val.length ? val.map(v => this.formatAttributeValue(v)).join(', ') : '-';
-            }
-            if (typeof val === 'object') {
-                return JSON.stringify(val);
-            }
-            return String(val);
         },
 
         deriveApprovalState(item) {
@@ -636,13 +677,19 @@ const PurchaseOrderApprovalView = {
 
         async searchPurchaseOrdersForApproval() {
             try {
+                const requestPayload = {
+                    approverId: this.activeApproverId,
+                    formType: this.activeFormType,
+                    formSubmitted: true
+                };
+                if (this.appliedFormNo) {
+                    requestPayload.formNo = this.appliedFormNo;
+                }
+
                 const response = await fetch(this.buildApprovalSearchUrl(), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        approverId: this.activeApproverId,
-                        formType: this.activeFormType
-                    })
+                    body: JSON.stringify(requestPayload)
                 });
 
                 const result = await response.json();
@@ -663,9 +710,14 @@ const PurchaseOrderApprovalView = {
                             const discountAmt = this.parseDiscountInput(poDetail?.discountRate, subTotal);
                             const computedAmt = Math.max(0, Math.round((subTotal - discountAmt) * 100) / 100);
 
-                            const attrs = this.normalizeAttributes(
-                                poDetail?.referenceEntityAttributes ?? item.referenceEntityAttributes
-                            );
+                            const supplierId =
+                                poDetail?.supplierId ??
+                                poDetail?.businessPartnerId ??
+                                poDetail?.supplier?.id ??
+                                item.supplierId ??
+                                item.businessPartnerId ??
+                                item.supplier?.id ??
+                                null;
 
                             return {
                                 id: targetFormId,
@@ -674,15 +726,16 @@ const PurchaseOrderApprovalView = {
                                 formType: item.formType ?? this.activeFormType,
                                 formNo: item.formNo || poDetail?.purchaseOrderNo || poDetail?.formNo || null,
                                 purchaseOrderNo: item.formNo || poDetail?.purchaseOrderNo || '-',
-                                supplierName: poDetail?.supplierName || '-',
+                                supplierId,
+                                supplierName: poDetail?.supplierName || poDetail?.supplier?.name || '-',
                                 purchaseDate: this.formatDateValue(poDetail?.purchaseDate),
+                                remark: poDetail?.remark || item.remark || '-',
                                 totalQty: poDetail?.totalQty ?? computedQty,
                                 totalAmount: poDetail?.totalAmount ?? poDetail?.grandTotal ?? computedAmt,
                                 currentLevel: approvalState.currentLevel,
                                 totalLevels: approvalState.totalLevels,
                                 approvalStatus: approvalState.approvalStatus,
                                 approvalReviewList: approvalState.reviews,
-                                referenceEntityAttributes: attrs,
                                 detail: poDetail
                             };
                         })
@@ -706,6 +759,7 @@ const PurchaseOrderApprovalView = {
             if (!po) return;
             this.selectedOrder = po;
             const targetId = po.formId ?? po.id;
+            this.isLoadingSupplier = true;
 
             try {
                 const detailFromApi = await this.fetchOrderSummary(targetId);
@@ -744,9 +798,16 @@ const PurchaseOrderApprovalView = {
                         };
                     });
 
-                const attrs = this.normalizeAttributes(
-                    detail.referenceEntityAttributes ?? po.referenceEntityAttributes
-                );
+                const rawPurchaseDate = detailFromApi?.purchaseDate ?? detail.purchaseDate ?? po.purchaseDate;
+                const supplierId =
+                    detailFromApi?.supplierId ??
+                    detailFromApi?.businessPartnerId ??
+                    detailFromApi?.supplier?.id ??
+                    detail.supplierId ??
+                    detail.businessPartnerId ??
+                    detail.supplier?.id ??
+                    po.supplierId ??
+                    null;
 
                 this.reviewForm = {
                     id: targetId,
@@ -754,18 +815,33 @@ const PurchaseOrderApprovalView = {
                     formType: Number(this.activeFormType ?? po.formType ?? detail.formType),
                     formNo: po.formNo || detail.formNo || detail.purchaseOrderNo || '-',
                     purchaseOrderNo: po.formNo || detail.purchaseOrderNo || '-',
+                    purchaseDate: this.formatDateValue(rawPurchaseDate),
+                    supplierId,
+                    supplierName: detail.supplierName || detail.supplier?.name || po.supplierName || '-',
+                    remark: detail.remark || po.remark || '-',
                     discountRate: detail.discountRate ?? null,
                     currentLevel: Number(detail.currentLevel || 1),
                     totalLevels: Number(detail.totalLevels || sortedSteps.length || 1),
                     approvalStatus: detail.approvalStatus ?? 'PENDING',
-                    referenceEntityAttributes: attrs,
                     itemList: detail.itemList || [],
                     approvalSteps: sortedSteps
                 };
 
                 this.isReviewOpen = true;
+
+                if (supplierId !== null && supplierId !== undefined && supplierId !== '') {
+                    const partnerData = await this.fetchBusinessPartnerById(supplierId);
+                    if (this.isReviewOpen && this.reviewForm.id === targetId && partnerData?.name) {
+                        this.reviewForm.supplierName = partnerData.name;
+                        if (this.selectedOrder) {
+                            this.selectedOrder.supplierName = partnerData.name;
+                        }
+                    }
+                }
             } catch (error) {
                 console.error('Failed to load purchase order detail for review:', error);
+            } finally {
+                this.isLoadingSupplier = false;
             }
         },
 

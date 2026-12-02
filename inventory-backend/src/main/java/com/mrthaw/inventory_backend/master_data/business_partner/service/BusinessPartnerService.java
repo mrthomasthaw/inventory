@@ -18,4 +18,6 @@ public interface BusinessPartnerService {
     List<BusinessPartnerResponseDto> getAllBusinessPartners();
 
     PageResult<BusinessPartnerResponseDto> searchBusinessPartners(BusinessPartnerSearchRequestDto searchRequestDto);
+
+    BusinessPartnerResponseDto getBusinessPartner(Long id);
 }

@@ -1,6 +1,5 @@
 package com.mrthaw.inventory_backend.goods_received.service;
 
-import com.mrthaw.inventory_backend.common.dto.CommonItemListRequestDto;
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
 import com.mrthaw.inventory_backend.common.enum_constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
@@ -10,10 +9,10 @@ import com.mrthaw.inventory_backend.common.exception.ItemQtyExceedException;
 import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
 import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
 import com.mrthaw.inventory_backend.goods_received.dto.*;
 import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceived;
 
-import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceivedItem;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedSubmittedEvent;
 import com.mrthaw.inventory_backend.goods_received.jpa_specification.GoodsReceivedSpecification;
@@ -51,6 +50,8 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
     private final PurchaseOrderApi purchaseOrderApi;
 
     private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final ApprovalSettingApi approvalSettingApi;
 
 
     @Override
@@ -116,37 +117,21 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
         if(createRequestDto.isFormSubmit()) {
             goodsReceived.setGoodsReceivedNo(formNoSequenceService.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()));
             goodsReceived.setFormStatus(evaluateFormStatus());
-
-            System.out.println("items : " + goodsReceived.getItems().size());
-
-            for(GoodsReceivedItem item : goodsReceived.getItems()) {
-                System.out.println("qty : " + item.getQty());
-            }
-            
-            applicationEventPublisher.publishEvent(
-                    new GoodsReceivedSubmittedEvent(
-                            goodsReceived.getId(),
-                            goodsReceived.getReferenceFormNo(),
-                            goodsReceived.getGoodsReceivedNo(),
-                            goodsReceived.getItems().stream()
-                                    .map(GoodsReceivedEventItem::toEventItem)
-                                    .toList(),
-                            goodsReceived.getFormStatus(),
-                            goodsReceived.getBusinessLocation().getId(),
-                            StockTransactionType.TRANSACTION_IN.getCode(),
-                            goodsReceived.getCreatedTime())
-            );
         }
         else {
             goodsReceived.setFormStatus(FormStatus.DRAFT.getCode());
         }
+
+        applicationEventPublisher.publishEvent( // PO processing or PO update item line qty or Approval save
+                GoodsReceivedMapper.toGoodsReceivedSubmittedEvent(goodsReceived, createRequestDto.getApprovalUserIdAndLevel(), createRequestDto.isFormSubmit())
+        );
 
         return goodsReceived.getId();
     }
 
     private int evaluateFormStatus() {
 
-        if(approvalRequired()) {
+        if(approvalSettingApi.isApprovalRequired(FormType.GOODS_RECEIVED.getCode())) {
             return FormStatus.PENDING_APPROVAL.getCode();
         }
 
@@ -226,34 +211,19 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
         if(updateRequestDto.isFormSubmit()) {
             goodsReceived.setGoodsReceivedNo(formNoSequenceService.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()));
             goodsReceived.setFormStatus(evaluateFormStatus());
-
-            applicationEventPublisher.publishEvent(
-                    new GoodsReceivedSubmittedEvent(
-                            goodsReceived.getId(),
-                            goodsReceived.getReferenceFormNo(),
-                            goodsReceived.getGoodsReceivedNo(),
-                            goodsReceived.getItems().stream()
-                                    .map(GoodsReceivedEventItem::toEventItem)
-                                    .toList(),
-                            goodsReceived.getFormStatus(),
-                            goodsReceived.getBusinessLocation().getId(),
-                            StockTransactionType.TRANSACTION_IN.getCode(),
-                            goodsReceived.getCreatedTime())
-            );
         }
         else {
             goodsReceived.setFormStatus(FormStatus.DRAFT.getCode());
         }
 
-        goodsReceivedRepo.save(goodsReceived);
+        applicationEventPublisher.publishEvent(
+                GoodsReceivedMapper.toGoodsReceivedSubmittedEvent(goodsReceived, updateRequestDto.getApprovalUserIdAndLevel(), updateRequestDto.isFormSubmit())
+        );
 
         System.out.println("Update GRN End...");
     }
 
 
-    boolean approvalRequired() {
-        return false;
-    }
 
 
 }

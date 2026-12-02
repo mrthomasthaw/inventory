@@ -47,6 +47,8 @@ public class Approval extends AuditingEntity {
 
     private String currentApprovalStatus;
 
+    private boolean formSubmitted;
+
     void addApprovalReview(ApprovalReview approvalReview) {
         approvalReview.setApproval(this);
 

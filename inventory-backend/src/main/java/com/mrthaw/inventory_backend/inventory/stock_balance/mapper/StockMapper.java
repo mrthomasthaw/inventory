@@ -10,13 +10,13 @@ public class StockMapper {
 
     public static StockTransactionEvent toStockEvent(GoodsReceivedSubmittedEvent event) {
         return new StockTransactionEvent(
-                event.goodsReceivedNo(),
-                event.transactionType(),
-                event.itemList()
+                event.getGoodsReceivedNo(),
+                event.getTransactionType(),
+                event.getItemList()
                         .stream()
                         .map(StockMapper::toStockEventItem)
                         .toList(),
-                event.businessLocationId()
+                event.getBusinessLocationId()
         );
     }
 

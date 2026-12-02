@@ -17,4 +17,6 @@ public class ApprovalSearchRequestDto extends CommonPageSearchRequestDto {
     private Long approverId;
 
     private Integer formType;
+
+    private boolean formSubmitted;
 }

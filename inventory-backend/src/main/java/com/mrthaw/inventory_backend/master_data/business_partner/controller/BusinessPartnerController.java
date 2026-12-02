@@ -23,8 +23,13 @@ public class BusinessPartnerController {
 
     private final BusinessPartnerService businessPartnerService;
 
+    @GetMapping("/{id}")
+    public ApiResponse<BusinessPartnerResponseDto> getBusinessPartner(@PathVariable("id") Long id) {
+        return ApiResponse.success(businessPartnerService.getBusinessPartner(id));
+    }
+
     @GetMapping
-    public ApiResponse<List<BusinessPartnerResponseDto>> getBusinessPartners() {
+    public ApiResponse<List<BusinessPartnerResponseDto>> getAllBusinessPartners() {
         return ApiResponse.success(businessPartnerService.getAllBusinessPartners());
     }
 

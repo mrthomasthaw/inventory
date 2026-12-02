@@ -97,6 +97,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
         applicationEventPublisher.publishEvent(new PurchaseOrderSaveEvent(
                 purchaseOrder.getId(),
+                purchaseOrder.getPurchaseOrderNo(),
                 createRequestDto.getApprovalUserIdAndLevel(),
                 buildIncludedFieldsForSaveEvent(purchaseOrder),
                 FormType.PURCHASE_ORDER.getCode()));
@@ -160,6 +161,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
         applicationEventPublisher.publishEvent(new PurchaseOrderSaveEvent(
                 purchaseOrder.getId(),
+                purchaseOrder.getPurchaseOrderNo(),
                 updateRequestDto.getApprovalUserIdAndLevel(),
                 buildIncludedFieldsForSaveEvent(purchaseOrder),
                 FormType.PURCHASE_ORDER.getCode()));

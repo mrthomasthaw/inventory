@@ -20,7 +20,7 @@ public class StockBalanceEventListener {
     public void handleGoodsReceivedSubmitEvent(GoodsReceivedSubmittedEvent event) {
         log.info("GRN submit event");
 
-        if(! event.grnFormStatus().equals(FormStatus.COMPLETE.getCode()))
+        if(! event.getGrnFormStatus().equals(FormStatus.COMPLETE.getCode()))
             return;
 
         stockBalanceService.handleStockIn(StockMapper.toStockEvent(event));

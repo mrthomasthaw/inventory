@@ -21,5 +21,7 @@ public class ApprovalReviewResponseDto {
 
     private Integer approvalStatus;
 
+    private String remark;
+
     private LocalDateTime reviewedTime;
 }

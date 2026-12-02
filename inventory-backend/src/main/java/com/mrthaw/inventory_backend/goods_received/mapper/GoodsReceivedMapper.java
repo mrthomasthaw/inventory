@@ -6,8 +6,13 @@ import com.mrthaw.inventory_backend.goods_received.dto.GoodsReceivedItemRequestD
 import com.mrthaw.inventory_backend.goods_received.dto.GoodsReceivedResponseDto;
 import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceived;
 import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceivedItem;
+import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
+import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedSubmittedEvent;
+import com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType;
 import com.mrthaw.inventory_backend.master_data.batch.entity.Batch;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
+
+import java.util.Map;
 
 public class GoodsReceivedMapper {
 
@@ -63,5 +68,24 @@ public class GoodsReceivedMapper {
                 .qty(item.getQty())
                 .remark(item.getRemark())
                 .build();
+    }
+
+    public static GoodsReceivedSubmittedEvent toGoodsReceivedSubmittedEvent(GoodsReceived goodsReceived, Map<Long, Integer> approversAndLevels, boolean formSubmitted) {
+        return GoodsReceivedSubmittedEvent.builder()
+                        .goodsReceivedId( goodsReceived.getId())
+                        .referenceFormNo(goodsReceived.getReferenceFormNo())
+                        .goodsReceivedNo(goodsReceived.getGoodsReceivedNo())
+                        .goodsReceivedDate(goodsReceived.getGoodsReceivedDate())
+                        .itemList( goodsReceived.getItems().stream()
+                            .map(GoodsReceivedEventItem::toEventItem)
+                            .toList())
+                        .grnFormStatus(goodsReceived.getFormStatus())
+                        .businessLocationId(goodsReceived.getBusinessLocation().getId())
+                        .transactionType(StockTransactionType.TRANSACTION_IN.getCode())
+                        .createdTime(goodsReceived.getCreatedTime())
+                        .approversAndLevels(approversAndLevels)
+                        .formSubmitted(formSubmitted)
+                        .build();
+
     }
 }

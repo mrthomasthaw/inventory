@@ -1,5 +1,6 @@
 package com.mrthaw.inventory_backend.purchase_order.dto;
 
+import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
 import com.mrthaw.inventory_backend.common.validator.UniqueItemList;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -13,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 @Getter
-public class PurchaseOrderUpdateRequestDto {
+public class PurchaseOrderUpdateRequestDto extends FormApprovalBasedRequestDto {
 
     @NotNull(message = "Id is required")
     private Long id;
@@ -27,11 +28,6 @@ public class PurchaseOrderUpdateRequestDto {
     private String discountRate;
 
     private String remark;
-
-    private boolean formSubmit;
-
-    private Map<Long, Integer> approvalUserIdAndLevel;
-
 
     @Valid
     @UniqueItemList(message = "Duplicate item list")

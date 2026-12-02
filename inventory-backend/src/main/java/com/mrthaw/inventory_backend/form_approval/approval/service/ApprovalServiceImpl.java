@@ -2,6 +2,7 @@ package com.mrthaw.inventory_backend.form_approval.approval.service;
 
 
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
+import com.mrthaw.inventory_backend.common.exception.InvalidFormStatusException;
 import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.form_approval.approval.dto.ApprovalRequestDto;
 import com.mrthaw.inventory_backend.form_approval.approval.dto.ApprovalResponseDto;
@@ -22,6 +23,7 @@ import com.mrthaw.inventory_backend.form_approval.approval_permission.api.Approv
 import com.mrthaw.inventory_backend.form_approval.approval_permission.exception.ApprovalPermissionDeniedException;
 import com.mrthaw.inventory_backend.master_data.user_account.entity.UserAccount;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -47,18 +49,20 @@ public class ApprovalServiceImpl implements ApprovalService {
     @Override
     public void handleApprovalCreation(ApprovalEvent approvalEvent) {
 
-        Approval approval = approvalRepo.findByReferenceFormIdAndFormType(approvalEvent.formId(), approvalEvent.formType())
+        Approval approval = approvalRepo.findByReferenceFormIdAndFormType(approvalEvent.getFormId(), approvalEvent.getFormType())
                         .orElse(buildApproval(approvalEvent));
 
         approvalRepo.save(approval);
 
-        approval.setReferenceEntity(approvalEvent.referenceEntityFields());
+        approval.setFormSubmitted(approvalEvent.isFormSubmitted());
+        approval.setReferenceFormNo(approvalEvent.getFormNo());
+        approval.setReferenceEntity(approvalEvent.getReferenceEntityFields());
 
         if(! approval.getApprovalReviews().isEmpty()) {
             approval.removeAllApprovalReviews();
         }
 
-        Map<Long, Integer> approversAndLevels = approvalEvent.approversAndLevels();
+        Map<Long, Integer> approversAndLevels = approvalEvent.getApproversAndLevels();
 
         List<ApprovalReview> approvalReviewList = approversAndLevels
                 .entrySet()
@@ -76,8 +80,8 @@ public class ApprovalServiceImpl implements ApprovalService {
     private Approval buildApproval(ApprovalEvent approvalEvent) {
 
         return Approval.builder()
-                .referenceFormId(approvalEvent.formId())
-                .formType(approvalEvent.formType())
+                .referenceFormId(approvalEvent.getFormId())
+                .formType(approvalEvent.getFormType())
                 .build();
     }
 
@@ -87,17 +91,15 @@ public class ApprovalServiceImpl implements ApprovalService {
         Approval approval = approvalRepo.findByReferenceFormIdAndFormType(approvalRequestDto.getFormId(), approvalRequestDto.getFormType())
                 .orElseThrow(() -> new DataNotFoundException("Approval not found for this form no"));
 
+        if(! approval.isFormSubmitted())
+            throw new InvalidFormStatusException("Current form is not in valid state");
 
         List<ApprovalReview> approvalReviewList = approval.getApprovalReviews();
 
         if(approvalReviewList.isEmpty())
             throw new DataNotFoundException("Approvals not found");
 
-        ApprovalReview approvalReview = approvalReviewList.stream()
-                .filter(a -> a.getApprovalUser().getId().equals(approvalRequestDto.getApproverId())
-                && a.getApproverLevel().equals(approvalRequestDto.getApproverLevel()))
-                .findFirst()
-                .orElseThrow(() -> new ApprovalPermissionDeniedException("Approval denied"));
+        ApprovalReview approvalReview = getApprovalReviewByApproverIdAndLevel(approvalRequestDto, approvalReviewList);
 
         if(approvalReview.getReviewedTime() != null)
             throw new AlreadyReviewedForApprovalException("Form already reviewed");
@@ -141,6 +143,14 @@ public class ApprovalServiceImpl implements ApprovalService {
                 ));
             }
         }
+    }
+
+    private ApprovalReview getApprovalReviewByApproverIdAndLevel(ApprovalRequestDto approvalRequestDto, List<ApprovalReview> approvalReviewList) {
+        return approvalReviewList.stream()
+                .filter(a -> a.getApprovalUser().getId().equals(approvalRequestDto.getApproverId())
+                        && a.getApproverLevel().equals(approvalRequestDto.getApproverLevel()))
+                .findFirst()
+                .orElseThrow(() -> new ApprovalPermissionDeniedException("Approval denied"));
     }
 
 

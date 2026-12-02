@@ -22,6 +22,8 @@ public class ApprovalSpecification {
 
             predicates.add(cb.equal(root.get("formType"), searchDto.getFormType()));
 
+            predicates.add(cb.equal(root.get("formSubmitted"), searchDto.isFormSubmitted()));
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

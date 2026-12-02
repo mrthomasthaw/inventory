@@ -361,17 +361,64 @@ const GoodsReceivedView = {
                     </div>
                 </div>
 
+                <!-- ================= APPROVAL WORKFLOW ================= -->
+                <div v-if="approvalRequired" class="space-y-4">
+                    <div v-for="(approver, index) in approvers"
+                         :key="index"
+                         class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-gray-200">
+                            <h3 class="text-md font-semibold text-gray-800">
+                                Approval Workflow — Level {{ index + 1 }}
+                            </h3>
+                            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                                Pending Approval Selection
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Approval User {{ index + 1 }} *
+                                </label>
+                                <select v-model.number="approver.userId"
+                                        required
+                                        :disabled="!form.showSaveBtn"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed">
+                                    <option value="" disabled>Select Approval User</option>
+                                    <option v-for="perm in getApproversForLevel(index + 1)"
+                                            :key="perm.id ?? perm.userId"
+                                            :value="perm.userId">
+                                        {{ perm.userName }}
+                                    </option>
+                                </select>
+                                <p class="mt-1 text-xs text-gray-500">
+                                    Select the authorized user for approval stage {{ index + 1 }}.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-gray-200/70">
+                            <p v-if="approver.approvalStatus === null || approver.approvalStatus === undefined"
+                               class="text-xs italic text-gray-400">
+                                No approval decision recorded yet for this stage.
+                            </p>
+                            <p v-else class="text-xs italic text-gray-500">
+                                Review status: <span class="font-semibold">{{ approver.approvalStatus }}</span>
+                                <span v-if="approver.reviewedTime"> • {{ formatDate(approver.reviewedTime) }}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Form Actions -->
                 <div class="flex items-center space-x-3 pt-4 border-t border-gray-200">
                     <button v-if="form.showSaveBtn" type="submit" 
                             @click="form.formSubmit = false"
-                            class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-6 rounded-lg shadow-sm transition">
-                        {{ 'Save As Draft' }}
+                            class="bg-gray-700 hover:bg-gray-800 text-white font-medium py-2.5 px-6 rounded-lg shadow-sm transition">
+                        Save As Draft
                     </button>
                     <button v-if="form.showSaveBtn" type="submit" 
                             @click="form.formSubmit = true"
                             class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-6 rounded-lg shadow-sm transition">
-                        {{ 'Save' }}
+                        Save
                     </button>
                     <button type="button" @click="closeForm"
                             class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-2.5 px-6 rounded-lg transition">
@@ -616,6 +663,15 @@ const GoodsReceivedView = {
                 searchTimer: null
             },
 
+            // ── Approval Workflow State ──
+            // NOTE: Change `formType` if your backend uses a different enum value
+            // for Goods Received (PurchaseOrderView uses 1).
+            formType: 2,
+            approvalRequired: false,
+            numOfRequiredApprovalUsers: 0,
+            approvers: [],
+            approverPermissions: [],
+
             totalCount: 0,
             currentPage: 0,
             pageSize: 10,
@@ -644,7 +700,10 @@ const GoodsReceivedView = {
             poUrl: 'http://localhost:8081/api/v1/purchase-orders',
             businessLocationUrl: 'http://localhost:8081/api/v1/business-locations',
             itemUrl: 'http://localhost:8081/api/v1/items',
-            batchUrl: 'http://localhost:8081/api/v1/batches'
+            batchUrl: 'http://localhost:8081/api/v1/batches',
+            approvalSettingsUrl: 'http://localhost:8081/api/v1/approval-settings',
+            approverPermissionsUrl: 'http://localhost:8081/api/v1/approver-permissions',
+            approvalsUrl: 'http://localhost:8081/api/v1/approvals'
         };
     },
     computed: {
@@ -667,6 +726,8 @@ const GoodsReceivedView = {
         this.fetchPurchaseOrders();
         this.fetchBusinessLocations();
         this.fetchItems();
+        this.fetchApprovalSettings();
+        this.fetchApproverPermissions();
         this.searchGoodsReceived();
     },
     methods: {
@@ -707,6 +768,123 @@ const GoodsReceivedView = {
             return found ? this.getLocationOptionLabel(found) : `Location ID: ${gr.businessLocationId}`;
         },
 
+        // ──────────────────────────────────────────────────────────────
+        //  APPROVAL WORKFLOW
+        // ──────────────────────────────────────────────────────────────
+        async fetchApprovalSettings() {
+            try {
+                const url = new URL(this.approvalSettingsUrl);
+                url.searchParams.append('formType', String(this.formType));
+
+                const response = await fetch(url.toString(), {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    console.error('Failed to load approval settings:', result.message);
+                    return;
+                }
+
+                const data = result.data || result;
+                this.approvalRequired = Boolean(data.approvalRequired);
+                this.numOfRequiredApprovalUsers = Math.max(
+                    0,
+                    Number(data.numOfRequiredApprovers) || 0
+                );
+
+                this.syncApproversArray();
+            } catch (error) {
+                console.error('Failed to fetch approval settings:', error);
+            }
+        },
+
+        async fetchApproverPermissions() {
+            try {
+                const url = new URL(this.approverPermissionsUrl);
+                url.searchParams.append('formType', String(this.formType));
+
+                const response = await fetch(url.toString(), {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    console.error('Failed to load approver permissions:', result.message);
+                    this.approverPermissions = [];
+                    return;
+                }
+
+                const list = Array.isArray(result) ? result : (result.data || []);
+                this.approverPermissions = Array.isArray(list) ? list : [];
+            } catch (error) {
+                console.error('Failed to fetch approver permissions:', error);
+                this.approverPermissions = [];
+            }
+        },
+
+        async fetchApprovalsForForm(formId, formType) {
+            if (!formId || !formType) return null;
+
+            try {
+                const url = new URL(this.approvalsUrl);
+                url.searchParams.append('formId', formId);
+                url.searchParams.append('formType', formType);
+
+                const response = await fetch(url.toString(), {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    console.error('Failed to load approvals:', result.message);
+                    return null;
+                }
+
+                return result.data || null;
+            } catch (error) {
+                console.error('Failed to fetch approvals:', error);
+                return null;
+            }
+        },
+
+        getApproversForLevel(level) {
+            return this.approverPermissions.filter(perm => Number(perm.level) === Number(level));
+        },
+
+        syncApproversArray() {
+            const needed = this.numOfRequiredApprovalUsers;
+            const next = [];
+            for (let i = 0; i < needed; i++) {
+                next.push(this.approvers[i] || {
+                    userId: '',
+                    approvalStatus: null,
+                    reviewedTime: null
+                });
+            }
+            this.approvers = next;
+        },
+
+        buildApprovalUserIdAndLevelPayload() {
+            if (!this.approvalRequired) return {};
+
+            return this.approvers.reduce((acc, approver, index) => {
+                const userId = Number(approver.userId);
+                const level = index + 1;
+
+                if (Number.isInteger(userId) && userId > 0) {
+                    acc[String(userId)] = level;
+                }
+                return acc;
+            }, {});
+        },
+
+        // ──────────────────────────────────────────────────────────────
+        //  EXISTING METHODS
+        // ──────────────────────────────────────────────────────────────
         async fetchBusinessLocations() {
             try {
                 const response = await fetch(`${this.businessLocationUrl}/search`, {
@@ -733,7 +911,6 @@ const GoodsReceivedView = {
 
         async fetchPurchaseOrders() {
             try {
-
                 let statusList = this.isEditing ? [1, 2, 3] : [1, 2];
                 const response = await fetch(`${this.poUrl}/search`, {
                     method: 'POST',
@@ -1292,9 +1469,17 @@ const GoodsReceivedView = {
                 businessLocationId: defaultLocationId,
                 remark: '',
                 showSaveBtn: true,
+                formSubmit: false,
                 itemList: [],
                 requestId: crypto.randomUUID()
             };
+
+            // Reset approvers to fresh empty set for this GRN
+            this.approvers = Array.from(
+                { length: this.numOfRequiredApprovalUsers },
+                () => ({ userId: '', approvalStatus: null, reviewedTime: null })
+            );
+
             this.isFormOpen = true;
         },
 
@@ -1350,10 +1535,35 @@ const GoodsReceivedView = {
                         businessLocationId: data.businessLocationId || '',
                         remark: data.remark || '',
                         showSaveBtn: data.editable,
+                        formSubmit: false,
                         itemList: Array.isArray(data.itemList)
                             ? data.itemList.map(row => this.normalizeLoadedItem(row))
                             : []
                     };
+
+                    // 1. Start with empty approvers sized to required count
+                    this.approvers = Array.from(
+                        { length: this.numOfRequiredApprovalUsers },
+                        () => ({ userId: '', approvalStatus: null, reviewedTime: null })
+                    );
+
+                    // 2. Load saved approvers only if approval is required
+                    if (this.approvalRequired && this.numOfRequiredApprovalUsers > 0) {
+                        const approvalData = await this.fetchApprovalsForForm(data.id, this.formType);
+                        const reviewList = approvalData?.approvalReviewList || [];
+
+                        reviewList.forEach(review => {
+                            const idx = Number(review.level) - 1;
+                            if (idx >= 0 && idx < this.approvers.length) {
+                                this.approvers[idx] = {
+                                    userId: review.approverId != null ? Number(review.approverId) : '',
+                                    approvalStatus: review.approvalStatus ?? null,
+                                    reviewedTime: review.reviewedTime || null
+                                };
+                            }
+                        });
+                    }
+
                     this.isFormOpen = true;
                 } else {
                     this.notify('Error: ' + (result.message || 'Failed to fetch goods received details'), 'error');
@@ -1423,6 +1633,7 @@ const GoodsReceivedView = {
                     businessLocationId: this.form.businessLocationId !== '' ? parseInt(this.form.businessLocationId) : null,
                     remark: this.form.remark || '',
                     formSubmit: this.form.formSubmit,
+                    approvalUserIdAndLevel: this.buildApprovalUserIdAndLevelPayload(),
                     itemList: this.form.itemList.map(item => this.buildItemPayload(item))
                 };
 
@@ -1458,6 +1669,7 @@ const GoodsReceivedView = {
                     businessLocationId: this.form.businessLocationId !== '' ? parseInt(this.form.businessLocationId) : null,
                     remark: this.form.remark || '',
                     formSubmit: this.form.formSubmit,
+                    approvalUserIdAndLevel: this.buildApprovalUserIdAndLevelPayload(),
                     itemList: this.form.itemList.map(item => this.buildItemPayload(item))
                 };
 
