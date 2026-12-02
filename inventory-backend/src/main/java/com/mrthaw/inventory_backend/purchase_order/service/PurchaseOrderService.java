@@ -1,6 +1,7 @@
 package com.mrthaw.inventory_backend.purchase_order.service;
 
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
+import com.mrthaw.inventory_backend.common.service.FormApprovalService;
 import com.mrthaw.inventory_backend.common.util.PageResult;
 import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewedEvent;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
@@ -11,7 +12,7 @@ import jakarta.validation.Valid;
 
 import java.util.List;
 
-public interface PurchaseOrderService {
+public interface PurchaseOrderService extends FormApprovalService {
 
     PageResult<PurchaseOrderResponseDto> searchPurchaseOrders(PurchaseOrderSearchRequestDto searchRequestDto);
 
@@ -27,5 +28,4 @@ public interface PurchaseOrderService {
 
     PurchaseOrderDetailResponseDto findByPONo(String purchaseOrderNo);
 
-    void onFormApprovalDone(PurchaseOrderFormApprovalEvent event);
 }

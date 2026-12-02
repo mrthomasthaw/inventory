@@ -1,5 +1,6 @@
 package com.mrthaw.inventory_backend.goods_received.service;
 
+import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
 import com.mrthaw.inventory_backend.common.enum_constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
@@ -9,16 +10,22 @@ import com.mrthaw.inventory_backend.common.exception.ItemQtyExceedException;
 import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
 import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.form_approval.approval.enum_constant.ApprovalStatus;
+import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
+import com.mrthaw.inventory_backend.form_approval.approval.event.SubmitForApprovalEvent;
 import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
 import com.mrthaw.inventory_backend.goods_received.dto.*;
 import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceived;
 
+
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
-import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedSubmittedEvent;
 import com.mrthaw.inventory_backend.goods_received.jpa_specification.GoodsReceivedSpecification;
 import com.mrthaw.inventory_backend.goods_received.mapper.GoodsReceivedMapper;
 import com.mrthaw.inventory_backend.goods_received.repo.GoodsReceivedRepo;
 import com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType;
+import com.mrthaw.inventory_backend.inventory.stock_balance.event.StockEventItem;
+import com.mrthaw.inventory_backend.inventory.stock_balance.event.StockTransactionEvent;
+import com.mrthaw.inventory_backend.inventory.stock_balance.mapper.StockMapper;
 import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 
 import com.mrthaw.inventory_backend.purchase_order.api.PurchaseOrderApi;
@@ -26,6 +33,7 @@ import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderDetailRespon
 
 import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderItemRequestDto;
 
+import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderFormApprovalEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -122,49 +130,23 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
             goodsReceived.setFormStatus(FormStatus.DRAFT.getCode());
         }
 
-        applicationEventPublisher.publishEvent( // PO processing or PO update item line qty or Approval save
-                GoodsReceivedMapper.toGoodsReceivedSubmittedEvent(goodsReceived, createRequestDto.getApprovalUserIdAndLevel(), createRequestDto.isFormSubmit())
-        );
+        if(approvalSettingApi.isApprovalRequired(FormType.GOODS_RECEIVED.getCode())) {
+            sendPendingApprovalEvent(createRequestDto, goodsReceived);
+        }
+        else if(goodsReceived.getFormStatus().equals(FormStatus.COMPLETE.getCode())) {
+            onGoodsReceivedFormCompletion(goodsReceived);
+        }
+
+        if(CommonUtils.isValidString(createRequestDto.getPurchaseOrderNo())) {
+            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(), goodsReceived.getItems().stream()
+                            .map(GoodsReceivedEventItem::toEventItem)
+                            .toList(),
+                    goodsReceived.getFormStatus());
+        }
 
         return goodsReceived.getId();
     }
 
-    private int evaluateFormStatus() {
-
-        if(approvalSettingApi.isApprovalRequired(FormType.GOODS_RECEIVED.getCode())) {
-            return FormStatus.PENDING_APPROVAL.getCode();
-        }
-
-        return FormStatus.COMPLETE.getCode();
-    }
-
-    private boolean itemQtyExceedThanPurchaseOrderItemQty(List<GoodsReceivedItemRequestDto> itemList, List<PurchaseOrderItemRequestDto> purchaseOrderItemList) {
-
-        Map<Long, BigDecimal> purchaseOrderItemRemainingQtyMap = purchaseOrderItemList
-                .stream()
-                .collect(Collectors.toMap(PurchaseOrderItemRequestDto::getItemId, item -> item.getQty().subtract(item.getReceivedQty())));
-
-        for(GoodsReceivedItemRequestDto item : itemList){
-            if(item.getQty().compareTo(purchaseOrderItemRemainingQtyMap.get(item.getItemId())) > 0)
-                return true;
-        }
-
-        return false;
-    }
-
-    private boolean onlyContainPurchaseOrderItemList(List<GoodsReceivedItemRequestDto> receivedItemList, List<PurchaseOrderItemRequestDto> purchaseOrderItemList) {
-        Set<Long> purchaseOrderItemIdList = purchaseOrderItemList
-                .stream()
-                .map(PurchaseOrderItemRequestDto::getItemId)
-                .collect(Collectors.toSet());
-
-        for(GoodsReceivedItemRequestDto  item :receivedItemList) {
-            if(! purchaseOrderItemIdList.contains(item.getItemId()))
-                return false;
-        }
-
-        return true;
-    }
 
     @Override
     public void updateGoodsReceived(GoodsReceivedUpdateRequestDto updateRequestDto) {
@@ -216,14 +198,115 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
             goodsReceived.setFormStatus(FormStatus.DRAFT.getCode());
         }
 
-        applicationEventPublisher.publishEvent(
-                GoodsReceivedMapper.toGoodsReceivedSubmittedEvent(goodsReceived, updateRequestDto.getApprovalUserIdAndLevel(), updateRequestDto.isFormSubmit())
-        );
+        if(approvalSettingApi.isApprovalRequired(FormType.GOODS_RECEIVED.getCode())) {
+            sendPendingApprovalEvent(updateRequestDto, goodsReceived);
+        }
+        else if(goodsReceived.getFormStatus().equals(FormStatus.COMPLETE.getCode())) {
+            onGoodsReceivedFormCompletion(goodsReceived);
+        }
+
+        if(CommonUtils.isValidString(updateRequestDto.getPurchaseOrderNo())) {
+            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(), goodsReceived.getItems().stream()
+                            .map(GoodsReceivedEventItem::toEventItem)
+                            .toList(),
+                    goodsReceived.getFormStatus());
+        }
+
 
         System.out.println("Update GRN End...");
     }
 
 
+    @Override
+    public void onFormApprovalDone(ApprovalReviewCompletionEvent event) {
+        GoodsReceived goodsReceived = goodsReceivedRepo.findByIdForUpdate(event.formId())
+                .orElseThrow(() -> new DataNotFoundException("Goods Received not found"));
 
+        if(! goodsReceived.getFormStatus().equals(FormStatus.PENDING_APPROVAL.getCode())) {
+            throw new InvalidFormStatusException("Current form status is invalid");
+        }
 
+        if(event.approvalStatus().equals(ApprovalStatus.APPROVED.getCode())) {
+            goodsReceived.setFormStatus(FormStatus.COMPLETE.getCode());
+
+            if(CommonUtils.isValidString(goodsReceived.getReferenceFormNo()))
+                purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(),
+                        goodsReceived.getItems().stream()
+                                .map(GoodsReceivedEventItem::toEventItem)
+                                .toList(),
+                        goodsReceived.getFormStatus());
+        }
+        else
+            goodsReceived.setFormStatus(FormStatus.REJECT.getCode());
+
+        //send event to stock balance
+        onGoodsReceivedFormCompletion(goodsReceived);
+    }
+
+    private void sendPendingApprovalEvent(FormApprovalBasedRequestDto updateRequestDto, GoodsReceived goodsReceived) {
+        applicationEventPublisher.publishEvent(SubmitForApprovalEvent.builder()
+                .formId(goodsReceived.getId())
+                .formNo(goodsReceived.getGoodsReceivedNo())
+                .approversAndLevels(updateRequestDto.getApprovalUserIdAndLevel())
+                .entityAttributes(Map.of())
+                .formSubmitted(updateRequestDto.isFormSubmit())
+                .formType(FormType.GOODS_RECEIVED.getCode())
+                .build());
+    }
+
+    private void onGoodsReceivedFormCompletion(GoodsReceived goodsReceived) {
+
+        StockTransactionEvent event = StockTransactionEvent.builder()
+                .formNo(goodsReceived.getGoodsReceivedNo())
+                .transactionType(StockTransactionType.TRANSACTION_IN.getCode())
+                .eventItems(goodsReceived.getItems()
+                                .stream()
+                                .map(item -> new StockEventItem(
+                                        item.getItem().getId(),
+                                        item.getBatch() != null ? item.getBatch().getId() : null,
+                                        item.getQty()
+                                ))
+                                .toList())
+                .businessLocationId(goodsReceived.getBusinessLocation().getId())
+                .build();
+
+        applicationEventPublisher.publishEvent(event);
+    }
+
+    private int evaluateFormStatus() {
+
+        if(approvalSettingApi.isApprovalRequired(FormType.GOODS_RECEIVED.getCode())) {
+            return FormStatus.PENDING_APPROVAL.getCode();
+        }
+
+        return FormStatus.COMPLETE.getCode();
+    }
+
+    private boolean itemQtyExceedThanPurchaseOrderItemQty(List<GoodsReceivedItemRequestDto> itemList, List<PurchaseOrderItemRequestDto> purchaseOrderItemList) {
+
+        Map<Long, BigDecimal> purchaseOrderItemRemainingQtyMap = purchaseOrderItemList
+                .stream()
+                .collect(Collectors.toMap(PurchaseOrderItemRequestDto::getItemId, item -> item.getQty().subtract(item.getReceivedQty())));
+
+        for(GoodsReceivedItemRequestDto item : itemList){
+            if(item.getQty().compareTo(purchaseOrderItemRemainingQtyMap.get(item.getItemId())) > 0)
+                return true;
+        }
+
+        return false;
+    }
+
+    private boolean onlyContainPurchaseOrderItemList(List<GoodsReceivedItemRequestDto> receivedItemList, List<PurchaseOrderItemRequestDto> purchaseOrderItemList) {
+        Set<Long> purchaseOrderItemIdList = purchaseOrderItemList
+                .stream()
+                .map(PurchaseOrderItemRequestDto::getItemId)
+                .collect(Collectors.toSet());
+
+        for(GoodsReceivedItemRequestDto  item :receivedItemList) {
+            if(! purchaseOrderItemIdList.contains(item.getItemId()))
+                return false;
+        }
+
+        return true;
+    }
 }

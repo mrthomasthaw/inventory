@@ -1,6 +1,7 @@
 package com.mrthaw.inventory_backend.goods_received.event;
 
 import com.mrthaw.inventory_backend.common.enum_constant.FormType;
+import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
 import com.mrthaw.inventory_backend.form_approval.approval.event.SubmitForApprovalEvent;
 import com.mrthaw.inventory_backend.form_approval.approval_permission.api.ApprovalPermissionApi;
 import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
@@ -24,18 +25,11 @@ public class GoodsReceivedEventListener {
 
     private final ApprovalSettingApi approvalSettingApi;
 
-    @EventListener
-    public void handleGoodsReceivedSubmitEvent(GoodsReceivedSubmittedEvent event) {
-        log.info("GRN submit event...");
-        if(approvalSettingApi.isApprovalRequired(FormType.GOODS_RECEIVED.getCode())) {
-            eventPublisher.publishEvent(SubmitForApprovalEvent.builder()
-                                    .formId(event.getGoodsReceivedId())
-                                    .formNo(event.getGoodsReceivedNo())
-                                    .approversAndLevels(event.getApproversAndLevels())
-                                    .entityAttributes(Map.of())
-                                    .formSubmitted(event.isFormSubmitted())
-                                    .formType(FormType.GOODS_RECEIVED.getCode())
-                                    .build());
-        }
+
+    @EventListener(condition = "#event.formType == 2")
+    public void handleFormApprovalCompletionEvent(ApprovalReviewCompletionEvent event) {
+        log.info("GRN review completion event...");
+
+        goodsReceivedService.onFormApprovalDone(event);
     }
 }

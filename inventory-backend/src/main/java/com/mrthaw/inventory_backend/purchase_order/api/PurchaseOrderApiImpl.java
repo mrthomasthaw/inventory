@@ -2,6 +2,7 @@ package com.mrthaw.inventory_backend.purchase_order.api;
 
 
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
+import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
 import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderDetailResponseDto;
 import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderResponseDto;
 import com.mrthaw.inventory_backend.purchase_order.repo.PurchaseOrderRepo;
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -34,5 +36,10 @@ public class PurchaseOrderApiImpl implements PurchaseOrderApi {
     @Override
     public PurchaseOrderDetailResponseDto findByPONo(String purchaseOrderNo) {
         return purchaseOrderService.findByPONo(purchaseOrderNo);
+    }
+
+    @Override
+    public void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, List<GoodsReceivedEventItem> itemList, Integer grnFormStatus) {
+        purchaseOrderService.updatePurchaseOrderOnGRNSubmit(purchaseOrderNo, itemList, grnFormStatus);
     }
 }

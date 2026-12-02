@@ -127,7 +127,6 @@ const GoodsReceivedApprovalView = {
                                 <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 font-medium">
                                     <th class="p-3 pl-4">Form No</th>
                                     <th class="p-3">Total Qty</th>
-                                    <th class="p-3">Total Amount</th>
                                     <th class="p-3">Current Approval status</th>
                                     <th class="p-3 pr-4 text-right">Action</th>
                                 </tr>
@@ -147,9 +146,6 @@ const GoodsReceivedApprovalView = {
                                     </td>
                                     <td class="p-3 text-gray-600 font-mono">
                                         {{ Number(grn.totalQty || 0).toFixed(2) }}
-                                    </td>
-                                    <td class="p-3 text-gray-900 font-semibold font-mono">
-                                        MMK {{ formatMoney(grn.totalAmount ?? grn.grandTotal) }}
                                     </td>
                                     <td class="p-3">
                                         <span class="px-2.5 py-1 text-xs font-semibold rounded-full"
@@ -212,18 +208,20 @@ const GoodsReceivedApprovalView = {
             </div>
 
             <form @submit.prevent="submitApprovalDecision" class="space-y-6">
-                <!-- Read-Only Goods Received Card (Matches PO Card Layout) -->
+                <!-- Read-Only Goods Received Card (Updated Layout) -->
                 <div class="bg-gray-50/70 p-6 rounded-2xl border border-gray-200 space-y-5">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Purchase Order -->
                         <div>
                             <label class="block text-sm font-medium text-gray-800 mb-2">
-                                GRN No
+                                Purchase Order
                             </label>
                             <div class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-100/80 text-sm font-mono font-medium text-gray-800 select-text">
-                                {{ reviewForm.grnNo || reviewForm.formNo || '-' }}
+                                {{ reviewForm.purchaseOrderNo || '-' }}
                             </div>
                         </div>
 
+                        <!-- Business Location -->
                         <div>
                             <label class="block text-sm font-medium text-gray-800 mb-2">
                                 Business Location
@@ -232,11 +230,30 @@ const GoodsReceivedApprovalView = {
                                 {{ reviewBusinessLocationName }}
                             </div>
                         </div>
+
+                        <!-- Goods Received Date -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-800 mb-2">
+                                Goods Received Date
+                            </label>
+                            <div class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-100/80 text-sm text-gray-800 select-text">
+                                {{ reviewForm.grnDate || '-' }}
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Reference Entity Attributes -->
-                    <div v-if="reviewForm.referenceEntityAttributes.length > 0"
-                         class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Remark -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-800 mb-2">
+                            Remark
+                        </label>
+                        <div class="min-h-[5.5rem] w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-100/80 text-sm text-gray-800 whitespace-pre-line break-words select-text">
+                            {{ reviewForm.remark || '-' }}
+                        </div>
+                    </div>
+
+                    <!-- Reference Entity Attributes (If any) -->
+                    <div v-if="reviewForm.referenceEntityAttributes.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-200">
                         <div v-for="(attr, idx) in reviewForm.referenceEntityAttributes"
                              :key="attr.key || idx">
                             <label class="block text-sm font-medium text-gray-800 mb-2">
@@ -245,19 +262,6 @@ const GoodsReceivedApprovalView = {
                             <div class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-100/80 text-sm text-gray-800 select-text">
                                 {{ formatAttributeValue(attr.value, attr.key) }}
                             </div>
-                        </div>
-                    </div>
-
-                    <div v-else class="text-sm text-gray-400">
-                        No additional reference attributes available.
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-800 mb-2">
-                            Remark
-                        </label>
-                        <div class="min-h-[5.5rem] w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-100/80 text-sm text-gray-800 whitespace-pre-line break-words select-text">
-                            {{ reviewForm.remark || '-' }}
                         </div>
                     </div>
                 </div>
@@ -280,16 +284,13 @@ const GoodsReceivedApprovalView = {
                                     <th class="p-3 pl-4 w-12">No</th>
                                     <th class="p-3">Item</th>
                                     <th class="p-3 w-28">Unit</th>
-                                    <th class="p-3 w-36">Price (MMK)</th>
-                                    <th class="p-3 w-32">Quantity</th>
-                                    <th class="p-3 w-32">Discount</th>
-                                    <th class="p-3 w-40">Total Amount</th>
+                                    <th class="p-3 w-36">Received Qty</th>
                                     <th class="p-3 w-52">Remark</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">
                                 <tr v-if="reviewForm.itemList.length === 0">
-                                    <td colspan="8" class="text-center py-8 text-gray-400">
+                                    <td colspan="5" class="text-center py-8 text-gray-400">
                                         No items on this goods received note.
                                     </td>
                                 </tr>
@@ -306,37 +307,18 @@ const GoodsReceivedApprovalView = {
                                         </div>
                                     </td>
                                     <td class="p-3 text-gray-700">{{ getUnitName(row) }}</td>
-                                    <td class="p-3 font-mono text-gray-800">{{ formatMoney(row.price) }}</td>
                                     <td class="p-3 font-mono text-gray-800">{{ Number(row.qty || 0).toFixed(2) }}</td>
-                                    <td class="p-3 font-mono text-gray-600">{{ row.discountRate || '-' }}</td>
-                                    <td class="p-3 font-mono font-semibold text-gray-900 whitespace-nowrap">
-                                        MMK {{ formatMoney(calculateRowTotal(row)) }}
-                                    </td>
                                     <td class="p-3 text-xs text-gray-600">{{ row.remark || '-' }}</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
 
-                    <!-- Grand Totals Summary Box -->
+                    <!-- Total Received Qty Summary Box -->
                     <div class="mt-4 flex justify-end">
-                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 w-80 space-y-2 text-sm">
-                            <div class="flex justify-between text-gray-600">
-                                <span>Total Quantity:</span>
-                                <span class="font-mono font-medium">{{ computedTotalQty.toFixed(2) }}</span>
-                            </div>
-                            <div class="flex justify-between text-gray-600">
-                                <span>Subtotal:</span>
-                                <span class="font-mono font-medium">MMK {{ formatMoney(computedSubTotal) }}</span>
-                            </div>
-                            <div class="flex justify-between text-gray-600">
-                                <span>Discount:</span>
-                                <span class="font-mono font-medium text-red-500">− MMK {{ formatMoney(computedDiscountAmount) }}</span>
-                            </div>
-                            <div class="flex justify-between text-gray-900 font-bold text-base border-t border-gray-200 pt-2">
-                                <span>Grand Total:</span>
-                                <span class="font-mono text-indigo-600">MMK {{ formatMoney(computedGrandTotal) }}</span>
-                            </div>
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 w-80 text-sm flex justify-between items-center font-bold text-gray-900">
+                            <span>Total Received Qty:</span>
+                            <span class="font-mono text-indigo-600 text-base">{{ computedTotalQty.toFixed(2) }}</span>
                         </div>
                     </div>
                 </div>
@@ -422,14 +404,11 @@ const GoodsReceivedApprovalView = {
             overrideFormType: null,
             overrideApproverId: null,
 
-            // Currently visible page (from server)
             approvalOrders: [],
 
-            // Form No filter — `searchFormNo` is the input, `appliedFormNo` is what was sent to the server
             searchFormNo: '',
             appliedFormNo: '',
 
-            // Business location lookup (fetched on each Review click)
             businessLocationsList: [],
             availableUnits: [
                 { id: 1, name: 'kg' },
@@ -449,8 +428,9 @@ const GoodsReceivedApprovalView = {
                 formType: null,
                 formNo: '',
                 grnNo: '',
+                purchaseOrderNo: '', // Added for PO display
+                grnDate: '-',        // Added for Date display
                 businessLocationId: null,
-                discountRate: null,
                 currentLevel: 1,
                 totalLevels: 1,
                 approvalStatus: 'PENDING',
@@ -481,26 +461,9 @@ const GoodsReceivedApprovalView = {
         computedTotalQty() {
             return this.reviewForm.itemList.reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
         },
-        computedSubTotal() {
-            return this.reviewForm.itemList.reduce((sum, row) => sum + this.calculateRowTotal(row), 0);
-        },
-        computedDiscountAmount() {
-            return this.parseDiscountInput(this.reviewForm.discountRate, this.computedSubTotal);
-        },
-        computedGrandTotal() {
-            return Math.max(
-                0,
-                Math.round((this.computedSubTotal - this.computedDiscountAmount) * 100) / 100
-            );
-        },
         hasActiveEditableStep() {
             return this.reviewForm.approvalSteps.some(step => this.isEditableStep(step));
         },
-        /**
-         * Resolves reviewForm.businessLocationId against businessLocationsList.
-         * Renders "<code> - <name>" when both are present, falls back to name/code,
-         * or "-" when the id can't be resolved.
-         */
         reviewBusinessLocationName() {
             if (this.reviewForm.businessLocationId === null || this.reviewForm.businessLocationId === undefined) {
                 return '-';
@@ -526,7 +489,6 @@ const GoodsReceivedApprovalView = {
             this.currentPage = 0;
             this.searchGoodsReceivedForApproval();
         }
-        // NOTE: No watcher on `searchFormNo` — filter is applied explicitly via the Search button.
     },
     mounted() {
         this.searchGoodsReceivedForApproval();
@@ -545,14 +507,12 @@ const GoodsReceivedApprovalView = {
             }
         },
 
-        /** Commits `searchFormNo` → `appliedFormNo`, resets to page 1, refetches from server. */
         applySearchFilter() {
             this.appliedFormNo = (this.searchFormNo || '').trim();
             this.currentPage = 0;
             this.searchGoodsReceivedForApproval();
         },
 
-        /** Clears the applied filter and refetches the full (unfiltered) list from page 1. */
         resetSearchFilter() {
             this.searchFormNo = '';
             this.appliedFormNo = '';
@@ -562,16 +522,9 @@ const GoodsReceivedApprovalView = {
 
         buildApprovalSearchUrl() {
             const url = new URL(this.approvalSearchUrl);
-            // url.searchParams.set('formType', String(this.activeFormType));
-            // url.searchParams.set('approverId', String(this.activeApproverId));
             return url.toString();
         },
 
-        /**
-         * POST /api/v1/business-locations/search
-         * Response DTO: { id, code, name }
-         * Called every time the Review button is clicked.
-         */
         async fetchBusinessLocations() {
             try {
                 const response = await fetch(`${this.businessLocationUrl}/search`, {
@@ -642,7 +595,6 @@ const GoodsReceivedApprovalView = {
                 const trimmed = raw.trim();
                 if (!trimmed) return '-';
 
-                // Fast-path: already in MM/DD/YYYY — return as-is (aligned with PO view)
                 if (/^\d{2}\/\d{2}\/\d{4}$/.test(trimmed)) {
                     return trimmed;
                 }
@@ -790,7 +742,6 @@ const GoodsReceivedApprovalView = {
                         approverId: this.activeApproverId,
                         formType: this.activeFormType,
                         formSubmitted: true,
-                        // Server-side filter + pagination
                         formNo: this.appliedFormNo || null,
                         page: this.currentPage,
                         pageSize: this.pageSize
@@ -800,39 +751,36 @@ const GoodsReceivedApprovalView = {
                 const result = await response.json();
                 if (!response.ok) return;
 
-                // ---- Parse list & total from any common response shape ----
                 const payload = result?.data ?? result;
 
                 let rawList = [];
                 if (Array.isArray(payload)) {
                     rawList = payload;
                 } else if (Array.isArray(payload?.content)) {
-                    rawList = payload.content;        // Spring Page
+                    rawList = payload.content;
                 } else if (Array.isArray(payload?.list)) {
-                    rawList = payload.list;           // custom DTO
+                    rawList = payload.list;
                 } else if (Array.isArray(payload?.records)) {
-                    rawList = payload.records;        // MyBatis-Plus style
+                    rawList = payload.records;
                 }
 
                 const serverTotal =
-                    payload?.totalElements ??          // Spring Page
-                    payload?.totalCount ??             // custom
-                    payload?.total ??                  // MyBatis-Plus / generic
+                    payload?.totalElements ??
+                    payload?.totalCount ??
+                    payload?.total ??
                     result?.totalCount ??
                     result?.total ??
                     rawList.length;
 
                 const serverTotalPages =
-                    payload?.totalPages ??             // Spring Page
+                    payload?.totalPages ??
                     Math.max(1, Math.ceil(Number(serverTotal) / this.pageSize));
 
-                // If the server says we've over-shot (e.g., filter narrowed results while on page 3), go back one page.
                 if (this.currentPage >= serverTotalPages && this.currentPage > 0) {
                     this.currentPage = Math.max(0, serverTotalPages - 1);
                     return this.searchGoodsReceivedForApproval();
                 }
 
-                // ---- Enrich each row with computed totals ----
                 const enrichedRows = await Promise.all(
                     rawList.map(async (item) => {
                         const targetFormId = item.formId ?? item.id;
@@ -841,9 +789,6 @@ const GoodsReceivedApprovalView = {
 
                         const items = Array.isArray(grnDetail?.itemList) ? grnDetail.itemList : [];
                         const computedQty = items.reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
-                        const subTotal = items.reduce((sum, row) => sum + this.calculateRowTotal(row), 0);
-                        const discountAmt = this.parseDiscountInput(grnDetail?.discountRate, subTotal);
-                        const computedAmt = Math.max(0, Math.round((subTotal - discountAmt) * 100) / 100);
 
                         const attrs = this.normalizeAttributes(
                             grnDetail?.referenceEntityAttributes ?? item.referenceEntityAttributes
@@ -857,7 +802,7 @@ const GoodsReceivedApprovalView = {
                             formNo: item.formNo || grnDetail?.grnNo || grnDetail?.formNo || null,
                             grnNo: item.formNo || grnDetail?.grnNo || '-',
                             totalQty: grnDetail?.totalQty ?? computedQty,
-                            totalAmount: grnDetail?.totalAmount ?? grnDetail?.grandTotal ?? computedAmt,
+                            totalAmount: grnDetail?.totalAmount ?? grnDetail?.grandTotal ?? 0,
                             currentLevel: approvalState.currentLevel,
                             totalLevels: approvalState.totalLevels,
                             approvalStatus: approvalState.approvalStatus,
@@ -868,7 +813,6 @@ const GoodsReceivedApprovalView = {
                     })
                 );
 
-                // ---- Fallback: if server ignores page/pageSize and returns everything, slice client-side ----
                 const displayRows = enrichedRows.length > this.pageSize
                     ? enrichedRows.slice(
                         this.currentPage * this.pageSize,
@@ -890,7 +834,6 @@ const GoodsReceivedApprovalView = {
             const targetId = grn.formId ?? grn.id;
 
             try {
-                // Fetch the GRN detail + the business-locations list in parallel.
                 const [detailFromApi] = await Promise.all([
                     this.fetchOrderSummary(targetId),
                     this.fetchBusinessLocations()
@@ -935,15 +878,19 @@ const GoodsReceivedApprovalView = {
                     detail.referenceEntityAttributes ?? grn.referenceEntityAttributes
                 );
 
+                // Determine PO No and Date with fallbacks
+                const poNo = detail.referenceFormNo || '-';
+                const rawDate = detail.goodsReceivedDate;
+
                 this.reviewForm = {
                     id: targetId,
                     formId: targetId,
                     formType: Number(this.activeFormType ?? grn.formType ?? detail.formType),
                     formNo: grn.formNo || detail.formNo || detail.grnNo || '-',
                     grnNo: grn.formNo || detail.grnNo || '-',
-                    // Bound from the GRN detail response
+                    purchaseOrderNo: poNo,
+                    grnDate: this.formatDateValue(rawDate),
                     businessLocationId: detail.businessLocationId ?? null,
-                    discountRate: detail.discountRate ?? null,
                     currentLevel: Number(detail.currentLevel || 1),
                     totalLevels: Number(detail.totalLevels || sortedSteps.length || 1),
                     approvalStatus: detail.approvalStatus ?? 'PENDING',
@@ -1023,7 +970,6 @@ const GoodsReceivedApprovalView = {
 
         changePage(direction) {
             this.currentPage += direction;
-            // Re-query the server for the new page (no client-side slicing for the primary path)
             this.searchGoodsReceivedForApproval();
         },
 
@@ -1031,34 +977,6 @@ const GoodsReceivedApprovalView = {
             if (row.unitName) return row.unitName;
             const found = this.availableUnits.find(u => Number(u.id) === Number(row.unitId));
             return found ? found.name : '-';
-        },
-
-        parseDiscountInput(raw, baseAmount) {
-            const base = Math.max(0, Number(baseAmount) || 0);
-            if (raw === null || raw === undefined) return 0;
-            const text = String(raw).trim();
-            if (!text) return 0;
-
-            let amount = 0;
-            if (text.endsWith('%')) {
-                const pct = parseFloat(text.slice(0, -1));
-                amount = Number.isNaN(pct) ? 0 : base * (pct / 100);
-            } else {
-                const flat = parseFloat(text);
-                amount = Number.isNaN(flat) ? 0 : flat;
-            }
-
-            if (!Number.isFinite(amount) || amount < 0) amount = 0;
-            if (amount > base) amount = base;
-            return Math.round(amount * 100) / 100;
-        },
-
-        calculateRowTotal(row) {
-            const price = Number(row.price) || 0;
-            const qty = Number(row.qty) || 0;
-            const base = price * qty;
-            const discountAmount = this.parseDiscountInput(row.discountRate, base);
-            return Math.max(0, Math.round((base - discountAmount) * 100) / 100);
         },
 
         getApprovalStatusLabel(status, level) {

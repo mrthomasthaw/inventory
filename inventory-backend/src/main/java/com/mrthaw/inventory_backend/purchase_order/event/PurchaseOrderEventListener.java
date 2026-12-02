@@ -6,8 +6,7 @@ import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewC
 import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewedEvent;
 import com.mrthaw.inventory_backend.form_approval.approval.event.SubmitForApprovalEvent;
 import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
-import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedSubmittedEvent;
-import com.mrthaw.inventory_backend.purchase_order.mapper.PurchaseOrderMapper;
+
 import com.mrthaw.inventory_backend.purchase_order.service.PurchaseOrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,24 +28,10 @@ public class PurchaseOrderEventListener {
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    @EventListener
-    public void handleGoodsReceivedSubmittedEvent(GoodsReceivedSubmittedEvent event) {
-        log.info("PurchaseOrderEventListener handleGoodsReceivedSubmittedEvent " + Thread.currentThread().getName());
-
-        if(! CommonUtils.isValidString(event.getReferenceFormNo()))
-            return;
-
-        purchaseOrderService.updatePurchaseOrderOnGRNSubmit(event.getReferenceFormNo(), event.getItemList(), event.getGrnFormStatus());
-    }
-
-    @EventListener
+    @EventListener(condition = "#event.formType == 1")
     public void handleFormApprovalCompletionEvent(ApprovalReviewCompletionEvent event) {
         log.info("PO form approval completion event ");
-
-        if(! event.formType().equals(FormType.PURCHASE_ORDER.getCode()))
-            return;
-
-        purchaseOrderService.onFormApprovalDone(PurchaseOrderMapper.toFormApprovalEvent(event));
+        purchaseOrderService.onFormApprovalDone(event);
     }
 
     @EventListener
@@ -62,5 +47,4 @@ public class PurchaseOrderEventListener {
                     .build());
         }
     }
-
 }

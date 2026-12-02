@@ -1,13 +1,17 @@
 package com.mrthaw.inventory_backend.purchase_order.service;
 
+import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
 import com.mrthaw.inventory_backend.common.enum_constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.exception.InvalidFormStatusException;
+import com.mrthaw.inventory_backend.common.service.FormApprovalService;
 import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
 import com.mrthaw.inventory_backend.common.util.PageResult;
 
 import com.mrthaw.inventory_backend.form_approval.approval.enum_constant.ApprovalStatus;
+import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
+import com.mrthaw.inventory_backend.form_approval.approval.event.SubmitForApprovalEvent;
 import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
 import com.mrthaw.inventory_backend.master_data.business_partner.entity.BusinessPartner;
@@ -95,12 +99,9 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
         log.info("{}.....end...createPurchaseOrder....", Thread.currentThread().getName());
 
-        applicationEventPublisher.publishEvent(new PurchaseOrderSaveEvent(
-                purchaseOrder.getId(),
-                purchaseOrder.getPurchaseOrderNo(),
-                createRequestDto.getApprovalUserIdAndLevel(),
-                buildIncludedFieldsForSaveEvent(purchaseOrder),
-                FormType.PURCHASE_ORDER.getCode()));
+        if(approvalSettingApi.isApprovalRequired(FormType.PURCHASE_ORDER.getCode())) {
+            sendPendingApprovalEvent(createRequestDto, purchaseOrder);
+        }
 
         return purchaseOrder.getId();
     }
@@ -159,13 +160,20 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
             );
         }
 
-        applicationEventPublisher.publishEvent(new PurchaseOrderSaveEvent(
-                purchaseOrder.getId(),
-                purchaseOrder.getPurchaseOrderNo(),
-                updateRequestDto.getApprovalUserIdAndLevel(),
-                buildIncludedFieldsForSaveEvent(purchaseOrder),
-                FormType.PURCHASE_ORDER.getCode()));
+        if(approvalSettingApi.isApprovalRequired(FormType.PURCHASE_ORDER.getCode())) {
+            sendPendingApprovalEvent(updateRequestDto, purchaseOrder);
+        }
+    }
 
+    private void sendPendingApprovalEvent(FormApprovalBasedRequestDto updateRequestDto, PurchaseOrder purchaseOrder) {
+        applicationEventPublisher.publishEvent(SubmitForApprovalEvent.builder()
+                .formId(purchaseOrder.getId())
+                .formNo(purchaseOrder.getPurchaseOrderNo())
+                .approversAndLevels(updateRequestDto.getApprovalUserIdAndLevel())
+                .entityAttributes(Map.of())
+                .formSubmitted(true)
+                .formType(FormType.PURCHASE_ORDER.getCode())
+                .build());
     }
 
     @Override
@@ -220,7 +228,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     }
 
     @Override
-    public void onFormApprovalDone(PurchaseOrderFormApprovalEvent event) {
+    public void onFormApprovalDone(ApprovalReviewCompletionEvent event) {
         // change status pending -> ready to process
 
         PurchaseOrder purchaseOrder = purchaseOrderRepo.findByIdForUpdate(event.formId(), LockModeType.PESSIMISTIC_WRITE)

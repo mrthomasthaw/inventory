@@ -32,11 +32,11 @@ public class StockHistoryServiceImpl implements StockHistoryService {
     public void recordStockTransaction(StockTransactionEvent stockEvent) {
 
         List<StockHistory> histories = new ArrayList<>();
-        for(StockEventItem eventItem : stockEvent.eventItems()) {
+        for(StockEventItem eventItem : stockEvent.getEventItems()) {
             StockHistory stockHistory = StockHistory.builder()
-                    .formNo(stockEvent.formNo())
-                    .businessLocation(new BusinessLocation(stockEvent.businessLocationId()))
-                    .transactionType(stockEvent.transactionType())
+                    .formNo(stockEvent.getFormNo())
+                    .businessLocation(new BusinessLocation(stockEvent.getBusinessLocationId()))
+                    .transactionType(stockEvent.getTransactionType())
                     .batch(eventItem.batchId() != null ? new Batch(eventItem.batchId()) : null)
                     .item(new Item(eventItem.itemId()))
                     .qty(eventItem.qty())

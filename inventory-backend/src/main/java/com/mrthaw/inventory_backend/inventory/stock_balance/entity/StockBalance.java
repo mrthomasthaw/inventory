@@ -63,15 +63,4 @@ public class StockBalance extends AuditingEntity {
 
         this.pendingQty = this.pendingQty.add(qty);
     }
-
-    @Override
-    public String toString() {
-        return "StockBalance{" +
-                "id=" + id +
-                ", item=" + item.getItemName() +
-                ", businessLocation=" + businessLocation.getName() +
-                ", availableQty=" + availableQty +
-                ", pendingQty=" + pendingQty +
-                '}';
-    }
 }

@@ -47,16 +47,16 @@ public class StockBalanceServiceImpl implements StockBalanceService {
 
         log.info("Updating stock balance start...");
 
-        List<Long> itemIdList = stockEvent.eventItems().stream()
+        List<Long> itemIdList = stockEvent.getEventItems().stream()
                         .map(StockEventItem::itemId)
                         .toList();
 
-        List<StockBalance> stockBalanceList = stockBalanceRepo.findAllByBusinessLocationAndItemIdIn(stockEvent.businessLocationId(), itemIdList);
+        List<StockBalance> stockBalanceList = stockBalanceRepo.findAllByBusinessLocationAndItemIdIn(stockEvent.getBusinessLocationId(), itemIdList);
 
         if(stockBalanceList.isEmpty())
             throw new DataNotFoundException("StockBalance list not found");
 
-        Map<Long, BigDecimal> itemQtyMap = stockEvent.eventItems()
+        Map<Long, BigDecimal> itemQtyMap = stockEvent.getEventItems()
                 .stream()
                 .collect(Collectors.toMap(StockEventItem::itemId, StockEventItem::qty));
 
@@ -70,20 +70,17 @@ public class StockBalanceServiceImpl implements StockBalanceService {
             stockBalance.addAvailableQty(qty);
         }
 
-
-        applicationEventPublisher.publishEvent(stockEvent);
-
         log.info("Updating stock balance start... end ");
     }
 
     private void createStockBalanceItemList(StockTransactionEvent stockEvent) {
 
         List<StockBalance> stockBalanceList = new ArrayList<>();
-        for(StockEventItem eventItem : stockEvent.eventItems()) {
+        for(StockEventItem eventItem : stockEvent.getEventItems()) {
             StockBalance stockBalance = StockBalance
                     .builder()
                     .item(new Item(eventItem.itemId()))
-                    .businessLocation(new BusinessLocation(stockEvent.businessLocationId()))
+                    .businessLocation(new BusinessLocation(stockEvent.getBusinessLocationId()))
                     .batch(eventItem.batchId() != null ? new Batch(eventItem.batchId()): null)
                     .availableQty(eventItem.qty())
                     .pendingQty(BigDecimal.ZERO)
@@ -93,8 +90,6 @@ public class StockBalanceServiceImpl implements StockBalanceService {
         }
 
         stockBalanceRepo.saveAll(stockBalanceList);
-
-        applicationEventPublisher.publishEvent(stockEvent);
     }
 
     /*Two entry points
@@ -104,13 +99,14 @@ public class StockBalanceServiceImpl implements StockBalanceService {
     @StockLogging
     @Override
     public void handleStockIn(StockTransactionEvent stockEvent) {
-        List<Long> itemIds =  stockEvent.eventItems().stream()
+        List<Long> itemIds =  stockEvent.getEventItems().stream()
                 .map(StockEventItem::itemId)
                 .toList();
 
-        List<StockBalance> stockBalanceList = stockBalanceRepo.findAllByBusinessLocationAndItemIdIn(stockEvent.businessLocationId(), itemIds);
+        //This will be the problem when there are batch items
+        List<StockBalance> stockBalanceList = stockBalanceRepo.findAllByBusinessLocationAndItemIdIn(stockEvent.getBusinessLocationId(), itemIds);
 
-        if(stockItemFound(stockEvent.eventItems(), stockBalanceList)) {
+        if(stockItemFound(stockEvent.getEventItems(), stockBalanceList)) {
             createStockBalanceItemList(stockEvent);
         }
         else {
