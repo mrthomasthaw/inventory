@@ -18,4 +18,5 @@ public interface BatchService {
 
     PageResult<BatchResponseDto> searchBatches(BatchSearchRequestDto searchRequestDto);
 
+    BatchResponseDto getBatch(Long id);
 }

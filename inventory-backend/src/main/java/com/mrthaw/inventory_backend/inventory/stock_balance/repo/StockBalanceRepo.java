@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface StockBalanceRepo extends JpaRepository<StockBalance, Long>, JpaSpecificationExecutor<StockBalance> {
@@ -21,4 +22,16 @@ public interface StockBalanceRepo extends JpaRepository<StockBalance, Long>, Jpa
     List<StockBalance> findAllByBusinessLocationAndItemIdIn(@Param("locationId") Long businessLocationId, @Param("itemIds") List<Long> itemIds);
 
 
+    @Query(value = "SELECT COUNT(s.id) > 0 From StockBalance s WHERE s.item.id = :itemId AND s.batch.id = :batchId AND s.businessLocation.id = :locationId")
+    boolean existsInBatches(@Param("itemId") long itemId, @Param("batchId") long batchId, @Param("locationId") long businessLocationId);
+
+
+    @Query(value = "SELECT COUNT(s.id) > 0 From StockBalance s WHERE s.item.id = :itemId AND s.businessLocation.id = :locationId")
+    boolean existsInLocation(@Param("itemId") long itemId,  @Param("locationId") long businessLocationId);
+
+    @Query(value = "SELECT s From StockBalance s WHERE s.item.id = :itemId AND s.batch.id = :batchId AND s.businessLocation.id = :locationId")
+    StockBalance findInBatches(@Param("itemId") long itemId, @Param("batchId") long batchId, @Param("locationId") long businessLocationId);
+
+    @Query(value = "SELECT s From StockBalance s WHERE s.item.id = :itemId AND s.businessLocation.id = :locationId")
+    StockBalance findInLocation(@Param("itemId") long itemId,  @Param("locationId") long businessLocationId);
 }

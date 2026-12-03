@@ -1155,7 +1155,7 @@ const GoodsReceivedView = {
         isRowBatchItem(row) {
             if (!row) return false;
             if (typeof row.batchItem === 'boolean') return row.batchItem;
-            if (row.batchNo) return true;
+            if (row.batchId || row.batchNo) return true;
             const found = this.findCatalogItem(row.itemId);
             if (found) {
                 return Boolean(found.batchItem);
@@ -1210,8 +1210,30 @@ const GoodsReceivedView = {
         },
 
         // ──────────────────────────────────────────────────────────────
-        //  BATCH ASSIGNMENT MODAL
+        //  BATCH LOOKUP & ASSIGNMENT MODAL
         // ──────────────────────────────────────────────────────────────
+        async fetchBatchById(batchId) {
+            if (!batchId) return null;
+
+            try {
+                const response = await fetch(`${this.batchUrl}/${encodeURIComponent(batchId)}`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    console.error(`Failed to fetch batch ${batchId}:`, result.message);
+                    return null;
+                }
+
+                return result.data || result;
+            } catch (error) {
+                console.error(`Error fetching batch ${batchId}:`, error);
+                return null;
+            }
+        },
+
         async openBatchModal(rowIndex) {
             const row = this.form.itemList[rowIndex];
             if (!row) return;
@@ -1287,10 +1309,18 @@ const GoodsReceivedView = {
                     }
 
                     const createdBatch = result.data || result;
+                    const boundBatchId = createdBatch.id ?? createdBatch.batchId ?? null;
+                    const boundBatchNo = createdBatch.batchNo || newBatchNo;
+                    const boundExpDate = createdBatch.expiryDate || createdBatch.expirationDate || newExpDate;
 
-                    row.batchId = createdBatch.id ?? null;
-                    row.batchNo = newBatchNo;
-                    row.expirationDate = newExpDate;
+                    this.batchModal.selectedBatchId = boundBatchId;
+                    this.batchModal.selectedBatchNo = boundBatchNo;
+                    this.batchModal.expirationDate = boundExpDate;
+
+                    row.batchId = boundBatchId;
+                    row.batchNo = boundBatchNo;
+                    row.expirationDate = boundExpDate;
+
                     this.closeBatchModal();
                     this.notify('Batch created and assigned.', 'success');
                 } catch (error) {
@@ -1489,12 +1519,12 @@ const GoodsReceivedView = {
             if (unit && !this.unitOptions.includes(unit)) {
                 this.unitOptions.push(unit);
             }
-            const batchId = raw.batchId ?? null;
-            const batchNo = raw.batchNo || '';
-            const expirationDate = raw.expirationDate || raw.expiryDate || '';
+            const batchId = raw.batchId ?? raw.batch?.id ?? null;
+            const batchNo = raw.batchNo || raw.batch?.batchNo || '';
+            const expirationDate = raw.expirationDate || raw.expiryDate || raw.batch?.expiryDate || raw.batch?.expirationDate || '';
             const batchItem = typeof raw.batchItem === 'boolean'
                 ? raw.batchItem
-                : Boolean(batchNo || (catalog && catalog.batchItem));
+                : Boolean(batchId || batchNo || (catalog && catalog.batchItem));
 
             return {
                 _uid: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -1512,6 +1542,24 @@ const GoodsReceivedView = {
             };
         },
 
+        async hydrateRowBatchDetails(row) {
+            if (!row || !row.batchId) return row;
+
+            const batchData = await this.fetchBatchById(row.batchId);
+            if (batchData) {
+                row.batchId = batchData.id ?? batchData.batchId ?? row.batchId;
+                if (batchData.batchNo) {
+                    row.batchNo = batchData.batchNo;
+                }
+                const resolvedExpDate = batchData.expiryDate || batchData.expirationDate;
+                if (resolvedExpDate) {
+                    row.expirationDate = resolvedExpDate;
+                }
+                row.batchItem = true;
+            }
+            return row;
+        },
+
         async editGoodsReceived(gr) {
             try {
                 this.isEditing = true;
@@ -1527,6 +1575,16 @@ const GoodsReceivedView = {
 
                 if (response.ok) {
                     const data = result.data || result;
+                    const normalizedItems = Array.isArray(data.itemList)
+                        ? data.itemList.map(row => this.normalizeLoadedItem(row))
+                        : [];
+
+                    await Promise.all(
+                        normalizedItems
+                            .filter(row => row.batchId)
+                            .map(row => this.hydrateRowBatchDetails(row))
+                    );
+
                     this.form = {
                         id: data.id,
                         goodsReceivedNo: data.goodsReceivedNo,
@@ -1536,9 +1594,7 @@ const GoodsReceivedView = {
                         remark: data.remark || '',
                         showSaveBtn: data.editable,
                         formSubmit: false,
-                        itemList: Array.isArray(data.itemList)
-                            ? data.itemList.map(row => this.normalizeLoadedItem(row))
-                            : []
+                        itemList: normalizedItems
                     };
 
                     // 1. Start with empty approvers sized to required count

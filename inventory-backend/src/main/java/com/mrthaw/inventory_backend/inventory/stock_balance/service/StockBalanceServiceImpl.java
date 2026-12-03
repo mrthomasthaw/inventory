@@ -15,6 +15,7 @@ import com.mrthaw.inventory_backend.master_data.business_location.entity.Busines
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -22,8 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -56,18 +59,54 @@ public class StockBalanceServiceImpl implements StockBalanceService {
         if(stockBalanceList.isEmpty())
             throw new DataNotFoundException("StockBalance list not found");
 
-        Map<Long, BigDecimal> itemQtyMap = stockEvent.getEventItems()
-                .stream()
-                .collect(Collectors.toMap(StockEventItem::itemId, StockEventItem::qty));
+//        Map<Long, BigDecimal> itemQtyMap = stockEvent.getEventItems()
+//                .stream()
+//                .collect(Collectors.toMap(StockEventItem::itemId, StockEventItem::qty));
+//
+//        for(StockBalance stockBalance : stockBalanceList) {
+//
+//            BigDecimal qty = itemQtyMap.get(stockBalance.getItem().getId());
+//
+//            if(qty == null) {
+//                throw new DataNotFoundException("Specific item not found");
+//            }
+//
+//            stockBalance.addAvailableQty(qty);
+//        }
+        /*
+        Note business location id is stable
+         * [
+         *   {itemId: 14, batchId: 5, businessLocationId: 1, qty: 50},
+         *   {itemId: 12, batchId: null, businessLocationId: 1, qty: 10},
+         *   {itemId: 14, batchId: 6, businessLocationId: 1, qty: 15},
+         * ]
+         *
+         * key = itemId + batchId
+         * key1 = 14 5 1 (10_5_1)
+         * key2 = 12 null 1 (12_)
+         * key3 = 14 6 1 (14_6_1)
+         *
+         * Map<String, BigDecimal> itemAndQty = new HashMap();
+         * itemAndQty.get(key2) qty: 10
+         * */
 
-        for(StockBalance stockBalance : stockBalanceList) {
-            BigDecimal qty = itemQtyMap.get(stockBalance.getItem().getId());
+        Map<String, BigDecimal> itemQtyMap = new HashMap<>();
+        for(StockEventItem eventItem : stockEvent.getEventItems()) {
+            String batch = eventItem.batchId() != null ? eventItem.batchId().toString() : "";
+            String key = eventItem.itemId() + "_" + batch + "_" + stockEvent.getBusinessLocationId();
 
-            if(qty == null) {
-                throw new DataNotFoundException("Specific item not found");
-            }
+            itemQtyMap.put(key, eventItem.qty());
+        }
 
-            stockBalance.addAvailableQty(qty);
+        for(StockBalance stock : stockBalanceList) {
+            String batch = stock.getBatch() != null ? stock.getBatch().getId().toString() : "";
+            String key = stock.getItem().getId() + "_" + batch + "_" + stockEvent.getBusinessLocationId();
+
+            BigDecimal qty = itemQtyMap.get(key);
+
+            if(qty == null) qty = BigDecimal.ZERO;
+
+            stock.addAvailableQty(qty);
         }
 
         log.info("Updating stock balance start... end ");
@@ -99,22 +138,52 @@ public class StockBalanceServiceImpl implements StockBalanceService {
     @StockLogging
     @Override
     public void handleStockIn(StockTransactionEvent stockEvent) {
-        List<Long> itemIds =  stockEvent.getEventItems().stream()
-                .map(StockEventItem::itemId)
-                .toList();
 
-        //This will be the problem when there are batch items
-        List<StockBalance> stockBalanceList = stockBalanceRepo.findAllByBusinessLocationAndItemIdIn(stockEvent.getBusinessLocationId(), itemIds);
+        for(StockEventItem eventItem : stockEvent.getEventItems()) {
+            StockBalance stock;
+            if(eventItem.batchId() != null)
+                stock = stockBalanceRepo.findInBatches(eventItem.itemId(), eventItem.batchId(), stockEvent.getBusinessLocationId());
+            else
+                stock = stockBalanceRepo.findInLocation(eventItem.itemId(), stockEvent.getBusinessLocationId());
 
-        if(stockItemFound(stockEvent.getEventItems(), stockBalanceList)) {
-            createStockBalanceItemList(stockEvent);
+
+            if(stock == null) {
+                stock = StockBalance.builder()
+                        .item(new Item(eventItem.itemId()))
+                        .businessLocation(new BusinessLocation(stockEvent.getBusinessLocationId()))
+                        .batch(eventItem.batchId() != null ? new Batch(eventItem.batchId()): null)
+                        .availableQty(eventItem.qty())
+                        .pendingQty(BigDecimal.ZERO)
+                        .build();
+
+                stockBalanceRepo.save(stock);
+            }
+            else {
+                stock.addAvailableQty(eventItem.qty());
+            }
         }
-        else {
-            addStockBalanceAvailableQty(stockEvent);
-        }
+
     }
 
-    private boolean stockItemFound(List<StockEventItem> eventItems, List<StockBalance> stockBalanceList) {
-        return stockBalanceList.isEmpty() || stockBalanceList.size() != eventItems.size(); // one (itemId, businessLocationId) maps to one event item
+
+
+    private boolean stockItemFound(List<StockEventItem> eventItems, long businessLocationId) {
+        for(StockEventItem eventItem : eventItems) {
+            boolean exist = false;
+            if(eventItem.batchId() != null)
+                exist = stockBalanceRepo.existsInBatches(eventItem.itemId(), eventItem.batchId(), businessLocationId);
+            else
+                exist = stockBalanceRepo.existsInLocation(eventItem.itemId(), businessLocationId);
+
+            if(!exist)
+                return false;
+        }
+
+        return true;
+
     }
+
+//    private boolean stockItemFound(List<StockEventItem> eventItems, List<StockBalance> stockBalanceList) {
+//        return stockBalanceList.isEmpty() || stockBalanceList.size() != eventItems.size(); // one (itemId, businessLocationId) maps to one event item
+//    }
 }

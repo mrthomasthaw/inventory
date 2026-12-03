@@ -69,4 +69,11 @@ public class BatchServiceImpl implements BatchService {
         return PageResult.toPageResult(batchRepo.findAll(BatchSpecification.createSearchSpecification(searchRequestDto),
                 PageResult.createPageable(searchRequestDto, Sort.by("id").descending())), BatchMapper::toDto);
     }
+
+    @Override
+    public BatchResponseDto getBatch(Long id) {
+        return batchRepo.findById(id)
+                .map(BatchMapper::toDto)
+                .orElseThrow(() -> new DataNotFoundException("Batch not found"));
+    }
 }

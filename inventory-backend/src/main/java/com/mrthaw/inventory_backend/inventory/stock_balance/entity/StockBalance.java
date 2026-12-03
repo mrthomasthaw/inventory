@@ -23,7 +23,7 @@ import java.math.BigDecimal;
         name = "stock_balance",
         uniqueConstraints = {
             @UniqueConstraint(
-                    columnNames = {"item_id", "business_location_id"})
+                    columnNames = {"item_id", "business_location_id", "batch_id"})
         })
 public class StockBalance extends AuditingEntity {
 

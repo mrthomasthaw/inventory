@@ -23,6 +23,11 @@ public class BatchController {
 
     private final BatchService batchService;
 
+    @GetMapping("/{id}")
+    public ApiResponse<BatchResponseDto> getBatch(@PathVariable("id") Long id) {
+        return ApiResponse.success(batchService.getBatch(id));
+    }
+
     @GetMapping
     public ApiResponse<List<BatchResponseDto>> getBatches() {
         return ApiResponse.success(batchService.getAllBatches());
