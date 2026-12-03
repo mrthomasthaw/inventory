@@ -165,6 +165,40 @@ public class StockBalanceServiceImpl implements StockBalanceService {
 
     }
 
+    @Override
+    public void handleStockPending(StockTransactionEvent stockEvent) {
+        for(StockEventItem eventItem : stockEvent.getEventItems()) {
+            StockBalance stock;
+
+            if(eventItem.batchId() != null)
+                stock = stockBalanceRepo.findInBatches(eventItem.itemId(), eventItem.batchId(), stockEvent.getBusinessLocationId());
+            else
+                stock = stockBalanceRepo.findInLocation(eventItem.itemId(), stockEvent.getBusinessLocationId());
+
+            if(stock == null)
+                throw new DataNotFoundException("Stock balance list not found");
+
+            stock.moveAvailableQtyToPending(eventItem.qty());
+        }
+    }
+
+    @Override
+    public void handleStockPendingRollback(StockTransactionEvent stockEvent) {
+
+        for(StockEventItem eventItem : stockEvent.getEventItems()) {
+            StockBalance stock;
+
+            if(eventItem.batchId() != null)
+                stock = stockBalanceRepo.findInBatches(eventItem.itemId(), eventItem.batchId(), stockEvent.getBusinessLocationId());
+            else
+                stock = stockBalanceRepo.findInLocation(eventItem.itemId(), stockEvent.getBusinessLocationId());
+
+            if(stock == null)
+                throw new DataNotFoundException("Stock balance list not found");
+
+            stock.movePendingQtyToAvailable(eventItem.qty());
+        }
+    }
 
 
     private boolean stockItemFound(List<StockEventItem> eventItems, long businessLocationId) {

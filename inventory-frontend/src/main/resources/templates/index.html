@@ -35,6 +35,7 @@
       <router-link to="/stock-histories" class="hover:bg-indigo-700 px-3 py-2 rounded-md transition font-medium">Stock History</router-link>
       <router-link to="/purchase-order-approvals" class="hover:bg-indigo-700 px-3 py-2 rounded-md transition font-medium">Purchase Order Approval</router-link>
       <router-link to="/goods-received-approvals" class="hover:bg-indigo-700 px-3 py-2 rounded-md transition font-medium">Goods Received Approval</router-link>
+      <router-link to="/sale-order-approvals" class="hover:bg-indigo-700 px-3 py-2 rounded-md transition font-medium">Sale Order Approval</router-link>
     </div>
   </nav>
 
@@ -62,6 +63,7 @@
 <script src="/js/components/stock-histories.js"></script>
 <script src="/js/components/purchase-order-approvals.js"></script>
 <script src="/js/components/goods-received-approvals.js"></script>
+<script src="/js/components/sale-order-approvals.js"></script>
 
 <!-- Configure Router and Mount App -->
 <script>
@@ -82,6 +84,7 @@
     { path: '/stock-histories', component: StockHistoryView },
     { path: '/purchase-order-approvals', component: PurchaseOrderApprovalView },
     { path: '/goods-received-approvals', component: GoodsReceivedApprovalView },
+    { path: '/sale-order-approvals', component: SaleOrderApprovalView },
     { path: '/', redirect: '/home' } // Auto-redirect root to home
   ];
 

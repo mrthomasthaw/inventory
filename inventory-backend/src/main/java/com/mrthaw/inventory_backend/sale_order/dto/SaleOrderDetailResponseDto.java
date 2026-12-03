@@ -1,7 +1,7 @@
 package com.mrthaw.inventory_backend.sale_order.dto;
 
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.sale_order.entity.SaleOrder;
+import com.mrthaw.inventory_backend.common.dto.FormBaseResponseDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -42,26 +42,9 @@ public class SaleOrderDetailResponseDto {
 
     private LocalDateTime updatedTime;
 
+    private Long businessLocationId;
+
     private boolean validFormStatusToProcess;
 
-    public static SaleOrderDetailResponseDto toDto(SaleOrder entity) {
-        return SaleOrderDetailResponseDto.builder()
-                .id(entity.getId())
-                .saleOrderNo(entity.getSaleOrderNo())
-                .saleOrderDate(entity.getSaleOrderDate())
-                .customerId(entity.getCustomer() != null ? entity.getCustomer().getId() : null)
-                .customerName(entity.getCustomer() != null ? entity.getCustomer().getName() : null)
-                .itemList(entity.getAllItems()
-                        .stream()
-                        .map(SaleOrderRequestItemDto::toDto)
-                        .toList())
-                .formStatus(FormStatus.getByCode(entity.getFormStatus())
-                        .orElse(null))
-                .totalQty(entity.getTotalQty())
-                .totalAmount(entity.getTotalAmount())
-                .createdTime(entity.getCreatedTime())
-                .updatedTime(entity.getUpdatedTime())
-                .validFormStatusToProcess(entity.isValidFormStatusToProcess())
-                .build();
-    }
+    private boolean editable;
 }

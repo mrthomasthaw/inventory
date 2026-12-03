@@ -1,7 +1,9 @@
 package com.mrthaw.inventory_backend.sale_order.entity;
 
 import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
+import com.mrthaw.inventory_backend.master_data.batch.entity.Batch;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
+import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import lombok.*;
@@ -33,10 +35,18 @@ public class SaleOrderItem extends AuditingEntity {
     @DecimalMin(value = "1")
     private BigDecimal price;
 
+    @ManyToOne
+    private Unit unit;
+
+    @ManyToOne
+    private Batch batch;
+
     @DecimalMin(value = "0.01")
     private BigDecimal totalAmount;
 
     private BigDecimal issuedQty;
+
+    private String remark;
 
     public void addIssuedQty(BigDecimal qty) {
         if(issuedQty == null) issuedQty = BigDecimal.ZERO;

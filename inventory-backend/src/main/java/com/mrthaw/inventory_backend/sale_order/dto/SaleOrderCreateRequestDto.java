@@ -1,5 +1,6 @@
 package com.mrthaw.inventory_backend.sale_order.dto;
 
+import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
 import com.mrthaw.inventory_backend.common.validator.UniqueItemList;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -10,12 +11,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
-public class SaleOrderCreateRequestDto {
+public class SaleOrderCreateRequestDto extends FormApprovalBasedRequestDto {
 
     private Long customerId;
 
     private LocalDate saleOrderDate;
 
+    private String remark;
+
+    private Long businessLocationId;
 
     @Valid
     @UniqueItemList(message = "Duplicate item list")

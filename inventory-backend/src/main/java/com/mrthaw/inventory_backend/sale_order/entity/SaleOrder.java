@@ -3,6 +3,7 @@ package com.mrthaw.inventory_backend.sale_order.entity;
 import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
 import com.mrthaw.inventory_backend.common.entity.BaseEntity;
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
+import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import com.mrthaw.inventory_backend.master_data.business_partner.entity.BusinessPartner;
 import jakarta.persistence.*;
 import lombok.*;
@@ -27,13 +28,15 @@ public class SaleOrder extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
     private String saleOrderNo;
 
     private LocalDate saleOrderDate;
 
     @ManyToOne
     private BusinessPartner customer;
+
+    @ManyToOne
+    private BusinessLocation businessLocation;
 
     private Integer formStatus;
 
@@ -48,6 +51,8 @@ public class SaleOrder extends BaseEntity {
 
     @Column(nullable = false)
     private BigDecimal totalAmount;
+
+    private String remark;
 
 
     public void addAllItems(List<SaleOrderItem> items) {

@@ -1,5 +1,6 @@
 package com.mrthaw.inventory_backend.sale_order.service;
 
+import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
 import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
 import com.mrthaw.inventory_backend.common.enum_constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
@@ -9,19 +10,29 @@ import com.mrthaw.inventory_backend.common.exception.ItemQtyExceedException;
 import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
 import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.form_approval.approval.enum_constant.ApprovalStatus;
+import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
+import com.mrthaw.inventory_backend.form_approval.approval.event.SubmitForApprovalEvent;
+import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
 import com.mrthaw.inventory_backend.goods_issued.entity.GoodsIssued;
 import com.mrthaw.inventory_backend.goods_issued.entity.GoodsIssuedItem;
 import com.mrthaw.inventory_backend.goods_issued.event.GoodsIssuedEventItem;
 import com.mrthaw.inventory_backend.goods_issued.event.GoodsIssuedSubmitEvent;
+import com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType;
+import com.mrthaw.inventory_backend.inventory.stock_balance.event.StockEventItem;
+import com.mrthaw.inventory_backend.inventory.stock_balance.event.StockTransactionEvent;
+import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import com.mrthaw.inventory_backend.master_data.business_partner.entity.BusinessPartner;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import com.mrthaw.inventory_backend.sale_order.dto.*;
 import com.mrthaw.inventory_backend.sale_order.entity.SaleOrder;
 import com.mrthaw.inventory_backend.sale_order.entity.SaleOrderItem;
 import com.mrthaw.inventory_backend.sale_order.jpa_specification.SaleOrderSpecification;
+import com.mrthaw.inventory_backend.sale_order.mapper.SaleOrderMapper;
 import com.mrthaw.inventory_backend.sale_order.repo.SaleOrderRepo;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.LockMode;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,29 +53,62 @@ public class SaleOrderServiceImpl implements SaleOrderService {
 
     private final FormNoSequenceService formNoSequenceService;
 
+    private final ApprovalSettingApi approvalSettingApi;
+
+    private final ApplicationEventPublisher eventPublisher;
+
     @Override
     public PageResult<SaleOrderResponseDto> searchSaleOrders(SaleOrderSearchRequestDto searchDto) {
         return PageResult.toPageResult(saleOrderRepo.findAll(SaleOrderSpecification.createSearchSpecification(searchDto),
-                PageResult.createPageable(searchDto, Sort.by("id").descending())), SaleOrderResponseDto::toDto);
+                PageResult.createPageable(searchDto, Sort.by("id").descending())), SaleOrderMapper::toDto);
     }
 
     @Override
     public Long createSaleOrder(SaleOrderCreateRequestDto createRequestDto, String requestId) {
 
         SaleOrder saleOrder = SaleOrder.builder()
-                .saleOrderNo(formNoSequenceService.generateNextFormNo(FormType.SALE_ORDER.getCode()))
                 .saleOrderDate(createRequestDto.getSaleOrderDate())
-                .formStatus(FormStatus.READY_TO_PROCESS.getCode())
                 .customer(new BusinessPartner(createRequestDto.getCustomerId()))
                 .idempotentKey(requestId)
+                .businessLocation(new BusinessLocation(createRequestDto.getBusinessLocationId()))
+                .totalAmount(BigDecimal.ZERO)
+                .totalQty(BigDecimal.ZERO)
+                .remark(createRequestDto.getRemark())
                 .build();
 
         saleOrderRepo.save(saleOrder);
 
         saleOrder.addAllItems(createRequestDto.getItemList()
                 .stream()
-                .map(SaleOrderRequestItemDto::toCreateEntity)
+                .map(SaleOrderMapper::toCreateItemEntity)
                 .toList());
+
+        if(createRequestDto.isFormSubmit()) {
+            saleOrder.setSaleOrderNo(formNoSequenceService.generateNextFormNo(FormType.SALE_ORDER.getCode()));
+            saleOrder.setFormStatus(evaluateFormStatus());
+
+            eventPublisher.publishEvent(StockTransactionEvent.builder()
+                    .formNo(saleOrder.getSaleOrderNo())
+                    .businessLocationId(saleOrder.getBusinessLocation().getId())
+                    .eventItems(saleOrder.getAllItems()
+                            .stream()
+                            .map(soItem -> new StockEventItem(
+                                    soItem.getItem().getId(),
+                                    soItem.getBatch() != null ? soItem.getBatch().getId() : null,
+                                    soItem.getQty()
+                            )).toList()
+                    )
+                    .transactionType(StockTransactionType.TRANSACTION_PENDING.getCode())
+                    .build());
+
+        }
+        else {
+            saleOrder.setFormStatus(FormStatus.DRAFT.getCode());
+        }
+
+        if(approvalSettingApi.isApprovalRequired(FormType.SALE_ORDER.getCode())) {
+            sendFormSubmitApprovalEvent(createRequestDto, saleOrder);
+        }
 
         return saleOrder.getId();
     }
@@ -77,6 +121,8 @@ public class SaleOrderServiceImpl implements SaleOrderService {
         if(saleOrder.getFormStatus() != FormStatus.DRAFT.getCode())
             throw new InvalidFormStatusException("Current form status is " + FormStatus.getDescByCode(saleOrder.getFormStatus()));
 
+        saleOrder.setRemark(updateRequestDto.getRemark());
+
         if(updateRequestDto.getCustomerId() != null)
             saleOrder.setCustomer(new BusinessPartner(updateRequestDto.getCustomerId()));
 
@@ -86,22 +132,60 @@ public class SaleOrderServiceImpl implements SaleOrderService {
         if(CommonUtils.isValidList(updateRequestDto.getItemList())) {
             saleOrder.updateAllItems(updateRequestDto.getItemList()
                     .stream()
-                    .map(SaleOrderRequestItemDto::toUpdateEntity)
+                    .map(SaleOrderMapper::toUpdateItemEntity)
                     .toList());
         }
+
+        if(updateRequestDto.getBusinessLocationId() != null)
+            saleOrder.setBusinessLocation(new BusinessLocation(updateRequestDto.getBusinessLocationId()));
+
+
+        if(updateRequestDto.isFormSubmit()) {
+            saleOrder.setSaleOrderNo(formNoSequenceService.generateNextFormNo(FormType.SALE_ORDER.getCode()));
+            saleOrder.setFormStatus(evaluateFormStatus());
+
+            eventPublisher.publishEvent(StockTransactionEvent.builder()
+                    .formNo(saleOrder.getSaleOrderNo())
+                    .businessLocationId(saleOrder.getBusinessLocation().getId())
+                    .eventItems(saleOrder.getAllItems()
+                            .stream()
+                            .map(soItem -> new StockEventItem(
+                                    soItem.getItem().getId(),
+                                    soItem.getBatch() != null ? soItem.getBatch().getId() : null,
+                                    soItem.getQty()
+                            )).toList()
+                    )
+                    .transactionType(StockTransactionType.TRANSACTION_PENDING.getCode())
+                    .build());
+        }
+        else {
+            saleOrder.setFormStatus(FormStatus.DRAFT.getCode());
+        }
+
+        if(approvalSettingApi.isApprovalRequired(FormType.SALE_ORDER.getCode())) {
+            sendFormSubmitApprovalEvent(updateRequestDto, saleOrder);
+        }
     }
+
+    private Integer evaluateFormStatus() {
+        if(approvalSettingApi.isApprovalRequired(FormType.SALE_ORDER.getCode()))
+            return FormStatus.PENDING_APPROVAL.getCode();
+
+        return FormStatus.READY_TO_PROCESS.getCode();
+    }
+
 
     @Override
     public SaleOrderDetailResponseDto findById(Long id) {
         return saleOrderRepo.findById(id)
-                .map(SaleOrderDetailResponseDto::toDto)
+                .map(SaleOrderMapper::toDetailDto)
                 .orElseThrow(() -> new DataNotFoundException("Sale order not found"));
     }
 
     @Override
     public SaleOrderDetailResponseDto findBySONo(String formNo, LockMode lockMode) {
         return saleOrderRepo.findBySaleOrderNo(formNo, lockMode)
-                .map(SaleOrderDetailResponseDto::toDto)
+                .map(SaleOrderMapper::toDetailDto)
                 .orElseThrow(() -> new DataNotFoundException("Sale order not found"));
     }
 
@@ -185,5 +269,46 @@ public class SaleOrderServiceImpl implements SaleOrderService {
         }
 
         return true;
+    }
+
+    private void sendFormSubmitApprovalEvent(FormApprovalBasedRequestDto requestDto, SaleOrder saleOrder) {
+        eventPublisher.publishEvent(SubmitForApprovalEvent.builder()
+                .formId(saleOrder.getId())
+                .formNo(saleOrder.getSaleOrderNo())
+                .formType(FormType.SALE_ORDER.getCode())
+                .approversAndLevels(requestDto.getApprovalUserIdAndLevel())
+                .formSubmitted(requestDto.isFormSubmit())
+                .build());
+    }
+
+    @Override
+    public void onFormApprovalDone(ApprovalReviewCompletionEvent event) {
+        SaleOrder saleOrder = saleOrderRepo.findByIdForUpdate(event.formId())
+                .orElseThrow(() -> new DataNotFoundException("Sale Order not found"));
+
+        if(! saleOrder.getFormStatus().equals(FormStatus.PENDING_APPROVAL.getCode())) {
+            throw new InvalidFormStatusException("Current form status is invalid");
+        }
+
+        if(event.approvalStatus().equals(ApprovalStatus.APPROVED.getCode())) {
+            saleOrder.setFormStatus(FormStatus.READY_TO_PROCESS.getCode());
+        }
+        else {
+            saleOrder.setFormStatus(FormStatus.REJECT.getCode());
+
+            eventPublisher.publishEvent(StockTransactionEvent.builder()
+                    .formNo(saleOrder.getSaleOrderNo())
+                    .businessLocationId(saleOrder.getBusinessLocation().getId())
+                    .eventItems(saleOrder.getAllItems()
+                            .stream()
+                            .map(soItem -> new StockEventItem(
+                                    soItem.getItem().getId(),
+                                    soItem.getBatch() != null ? soItem.getBatch().getId() : null,
+                                    soItem.getQty()
+                            )).toList()
+                    )
+                    .transactionType(StockTransactionType.TRANSACTION_PENDING_ROLLBACK.getCode())
+                    .build());
+        }
     }
 }

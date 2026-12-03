@@ -44,20 +44,6 @@ public class SaleOrderResponseDto {
 
     private boolean validFormStatusToProcess;
 
-    public static SaleOrderResponseDto toDto(SaleOrder entity) {
-        return SaleOrderResponseDto.builder()
-                .id(entity.getId())
-                .saleOrderNo(entity.getSaleOrderNo())
-                .saleOrderDate(entity.getSaleOrderDate())
-                .customerId(entity.getCustomer() != null ? entity.getCustomer().getId() : null)
-                .customerName(entity.getCustomer() != null ? entity.getCustomer().getName() : null)
-                .formStatus(FormStatus.getByCode(entity.getFormStatus())
-                        .orElse(null))
-                .totalQty(entity.getTotalQty())
-                .totalAmount(entity.getTotalAmount())
-                .createdTime(entity.getCreatedTime())
-                .updatedTime(entity.getUpdatedTime())
-                .validFormStatusToProcess(entity.isValidFormStatusToProcess())
-                .build();
-    }
+    private Long businessLocationId;
+
 }

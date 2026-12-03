@@ -14,10 +14,24 @@ public class StockBalanceEventListener {
     private final StockBalanceService stockBalanceService;
 
     //grn approval, grn direct submit
-    @EventListener
+    @EventListener(condition = "#event.transactionType == 1")
     public void handleStockInEvent(StockTransactionEvent event) {
         log.info("Stock in event");
 
         stockBalanceService.handleStockIn(event);
+    }
+
+    @EventListener(condition = "#event.transactionType == 3")
+    public void handleStockPendingEvent(StockTransactionEvent event) {
+        log.info("Stock pending event");
+
+        stockBalanceService.handleStockPending(event);
+    }
+
+    @EventListener(condition = "#event.transactionType == 4")
+    public void handleStockPendingRollBack(StockTransactionEvent event) {
+        log.info("Stock pending rollback");
+
+        stockBalanceService.handleStockPendingRollback(event);
     }
 }

@@ -13,4 +13,8 @@ public interface StockBalanceService {
     PageResult<StockBalanceResponseDto> searchStockBalances(StockBalanceSearchRequestDto searchDto);
 
     void handleStockIn(StockTransactionEvent stockEvent);
+
+    void handleStockPending(StockTransactionEvent stockEvent);
+
+    void handleStockPendingRollback(StockTransactionEvent stockEvent);
 }

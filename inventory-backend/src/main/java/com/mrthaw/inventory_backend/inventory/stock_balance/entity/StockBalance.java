@@ -11,6 +11,7 @@ import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.math.BigDecimal;
+import java.security.InvalidParameterException;
 
 
 @Audited
@@ -62,5 +63,21 @@ public class StockBalance extends AuditingEntity {
         if(qty == null) qty = BigDecimal.ZERO;
 
         this.pendingQty = this.pendingQty.add(qty);
+    }
+
+    public void moveAvailableQtyToPending(BigDecimal qty) {
+        if(qty == null) throw new InvalidParameterException("qty is invalid");
+
+        this.availableQty = this.availableQty.subtract(qty);
+
+        this.pendingQty = this.pendingQty.add(qty);
+    }
+
+    public void movePendingQtyToAvailable(BigDecimal qty) {
+        if(qty == null) throw new InvalidParameterException("qty is invalid");
+
+        this.pendingQty = this.pendingQty.subtract(qty);
+
+        this.availableQty = this.availableQty.add(qty);
     }
 }

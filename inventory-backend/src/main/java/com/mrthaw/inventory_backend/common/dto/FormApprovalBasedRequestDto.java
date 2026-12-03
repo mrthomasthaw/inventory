@@ -10,4 +10,5 @@ public class FormApprovalBasedRequestDto {
     private boolean formSubmit;
 
     private Map<Long, Integer> approvalUserIdAndLevel;
+
 }
