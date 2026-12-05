@@ -1,8 +1,7 @@
 package com.mrthaw.inventory_backend.goods_issued.dto;
 
 
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.common.util.CommonPageSearchRequestDto;
+import com.mrthaw.inventory_backend.common.web.request.CommonPageSearchRequestDto;
 import lombok.Getter;
 import lombok.Setter;
 

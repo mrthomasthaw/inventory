@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.goods_issued.entity;
 
-import com.mrthaw.inventory_backend.common.entity.BaseEntity;
+import com.mrthaw.inventory_backend.common.base.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

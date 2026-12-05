@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.master_data.user_role.controller;
 
-import com.mrthaw.inventory_backend.common.response.ApiResponse;
+import com.mrthaw.inventory_backend.common.web.response.ApiResponse;
 import com.mrthaw.inventory_backend.master_data.user_role.dto.UserRoleCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.user_role.dto.UserRoleResponseDto;
 import com.mrthaw.inventory_backend.master_data.user_role.dto.UserRoleUpdateRequestDto;

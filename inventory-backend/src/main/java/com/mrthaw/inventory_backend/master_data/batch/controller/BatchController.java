@@ -1,7 +1,7 @@
 package com.mrthaw.inventory_backend.master_data.batch.controller;
 
-import com.mrthaw.inventory_backend.common.response.ApiResponse;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.ApiResponse;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.master_data.batch.dto.BatchCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.batch.dto.BatchResponseDto;
 import com.mrthaw.inventory_backend.master_data.batch.dto.BatchSearchRequestDto;

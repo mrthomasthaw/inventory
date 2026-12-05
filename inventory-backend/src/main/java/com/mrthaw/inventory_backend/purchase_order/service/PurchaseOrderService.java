@@ -1,18 +1,17 @@
 package com.mrthaw.inventory_backend.purchase_order.service;
 
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
-import com.mrthaw.inventory_backend.common.service.FormApprovalService;
-import com.mrthaw.inventory_backend.common.util.PageResult;
-import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewedEvent;
-import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
+import com.mrthaw.inventory_backend.form.form_approval.approval.api.FormApprovalBasedService;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.purchase_order.dto.*;
-import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderFormApprovalEvent;
 import jakarta.persistence.LockModeType;
 import jakarta.validation.Valid;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
-public interface PurchaseOrderService extends FormApprovalService {
+public interface PurchaseOrderService extends FormApprovalBasedService {
 
     PageResult<PurchaseOrderResponseDto> searchPurchaseOrders(PurchaseOrderSearchRequestDto searchRequestDto);
 
@@ -24,7 +23,7 @@ public interface PurchaseOrderService extends FormApprovalService {
 
     PurchaseOrderDetailResponseDto findById(Long purchaseOrderId,  LockModeType lockModeType) throws DataNotFoundException;
 
-    void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, List<GoodsReceivedEventItem> itemList, Integer grnFormStatus);
+    void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, Map<Long, BigDecimal> itemQtyMap, Integer grnFormStatus);
 
     PurchaseOrderDetailResponseDto findByPONo(String purchaseOrderNo);
 

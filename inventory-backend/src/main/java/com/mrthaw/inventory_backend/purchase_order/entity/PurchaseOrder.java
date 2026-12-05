@@ -1,12 +1,9 @@
 package com.mrthaw.inventory_backend.purchase_order.entity;
 
-import com.mrthaw.inventory_backend.common.entity.BaseEntity;
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
+import com.mrthaw.inventory_backend.common.base.BaseEntity;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
 import com.mrthaw.inventory_backend.master_data.business_partner.entity.BusinessPartner;
-import com.mrthaw.inventory_backend.master_data.item.entity.Item;
-import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
-import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderItemRequestDto;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import lombok.*;

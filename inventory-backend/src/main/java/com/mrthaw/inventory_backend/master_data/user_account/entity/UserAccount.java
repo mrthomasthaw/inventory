@@ -1,8 +1,7 @@
 package com.mrthaw.inventory_backend.master_data.user_account.entity;
 
 
-import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
-import com.mrthaw.inventory_backend.common.enum_constant.RecordStatus;
+import com.mrthaw.inventory_backend.common.base.AuditingEntity;
 import com.mrthaw.inventory_backend.master_data.user_role.entity.UserRole;
 import jakarta.persistence.*;
 import lombok.*;

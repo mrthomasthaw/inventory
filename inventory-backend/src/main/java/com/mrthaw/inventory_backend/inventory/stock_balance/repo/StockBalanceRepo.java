@@ -29,9 +29,11 @@ public interface StockBalanceRepo extends JpaRepository<StockBalance, Long>, Jpa
     @Query(value = "SELECT COUNT(s.id) > 0 From StockBalance s WHERE s.item.id = :itemId AND s.businessLocation.id = :locationId")
     boolean existsInLocation(@Param("itemId") long itemId,  @Param("locationId") long businessLocationId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(value = "SELECT s From StockBalance s WHERE s.item.id = :itemId AND s.batch.id = :batchId AND s.businessLocation.id = :locationId")
     StockBalance findInBatches(@Param("itemId") long itemId, @Param("batchId") long batchId, @Param("locationId") long businessLocationId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(value = "SELECT s From StockBalance s WHERE s.item.id = :itemId AND s.businessLocation.id = :locationId")
     StockBalance findInLocation(@Param("itemId") long itemId,  @Param("locationId") long businessLocationId);
 }

@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.sale_order.mapper;
 
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
 import com.mrthaw.inventory_backend.master_data.batch.entity.Batch;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;

@@ -1,0 +1,8 @@
+package com.mrthaw.inventory_backend.form.form_approval.approval.exception;
+
+public class ApprovalException extends RuntimeException {
+
+    public ApprovalException(String message) {
+        super(message);
+    }
+}

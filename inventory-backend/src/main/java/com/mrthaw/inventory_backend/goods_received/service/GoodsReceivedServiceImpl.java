@@ -1,23 +1,24 @@
 package com.mrthaw.inventory_backend.goods_received.service;
 
-import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.common.enum_constant.FormType;
+import com.mrthaw.inventory_backend.form.form_approval.approval.api.FormApprovalBasedRequestDto;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
+import com.mrthaw.inventory_backend.common.util.constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.exception.InvalidFormStatusException;
 import com.mrthaw.inventory_backend.common.exception.ItemMismatchException;
 import com.mrthaw.inventory_backend.common.exception.ItemQtyExceedException;
-import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
-import com.mrthaw.inventory_backend.common.util.PageResult;
-import com.mrthaw.inventory_backend.form_approval.approval.enum_constant.ApprovalStatus;
-import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
-import com.mrthaw.inventory_backend.form_approval.approval.event.SubmitForApprovalEvent;
-import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
+import com.mrthaw.inventory_backend.form.form_approval.approval.enum_constant.ApprovalStatus;
+import com.mrthaw.inventory_backend.form.form_approval.approval.event.ApprovalReviewCompletionEvent;
+import com.mrthaw.inventory_backend.form.form_approval.approval.event.SubmitForApprovalEvent;
+import com.mrthaw.inventory_backend.form.form_approval.approval_setting.api.ApprovalSettingApi;
+import com.mrthaw.inventory_backend.form.form_no_sequence.api.FormNoSequenceApi;
 import com.mrthaw.inventory_backend.goods_received.dto.*;
 import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceived;
 
 
+import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceivedItem;
 import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
 import com.mrthaw.inventory_backend.goods_received.jpa_specification.GoodsReceivedSpecification;
 import com.mrthaw.inventory_backend.goods_received.mapper.GoodsReceivedMapper;
@@ -25,7 +26,6 @@ import com.mrthaw.inventory_backend.goods_received.repo.GoodsReceivedRepo;
 import com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType;
 import com.mrthaw.inventory_backend.inventory.stock_balance.event.StockEventItem;
 import com.mrthaw.inventory_backend.inventory.stock_balance.event.StockTransactionEvent;
-import com.mrthaw.inventory_backend.inventory.stock_balance.mapper.StockMapper;
 import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 
 import com.mrthaw.inventory_backend.purchase_order.api.PurchaseOrderApi;
@@ -33,9 +33,9 @@ import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderDetailRespon
 
 import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderItemRequestDto;
 
-import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderFormApprovalEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -53,7 +53,7 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
 
     private final GoodsReceivedRepo goodsReceivedRepo;
 
-    private final FormNoSequenceService formNoSequenceService;
+    private final FormNoSequenceApi formNoSequenceApi;
 
     private final PurchaseOrderApi purchaseOrderApi;
 
@@ -123,7 +123,7 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
         }
 
         if(createRequestDto.isFormSubmit()) {
-            goodsReceived.setGoodsReceivedNo(formNoSequenceService.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()));
+            goodsReceived.setGoodsReceivedNo(formNoSequenceApi.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()));
             goodsReceived.setFormStatus(evaluateFormStatus());
         }
         else {
@@ -137,10 +137,10 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
             onGoodsReceivedFormCompletion(goodsReceived);
         }
 
+        //This should only be called when the form is complete
         if(CommonUtils.isValidString(createRequestDto.getPurchaseOrderNo())) {
-            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(), goodsReceived.getItems().stream()
-                            .map(GoodsReceivedEventItem::toEventItem)
-                            .toList(),
+            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(),
+                    convertToReceivableQtyMap(goodsReceived),
                     goodsReceived.getFormStatus());
         }
 
@@ -191,7 +191,7 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
         }
 
         if(updateRequestDto.isFormSubmit()) {
-            goodsReceived.setGoodsReceivedNo(formNoSequenceService.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()));
+            goodsReceived.setGoodsReceivedNo(formNoSequenceApi.generateNextFormNo(FormType.GOODS_RECEIVED.getCode()));
             goodsReceived.setFormStatus(evaluateFormStatus());
         }
         else {
@@ -205,10 +205,10 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
             onGoodsReceivedFormCompletion(goodsReceived);
         }
 
+        //This should only be called when the form is complete and you cannot put it in on onGoodsReceivedFormCompletion()
         if(CommonUtils.isValidString(updateRequestDto.getPurchaseOrderNo())) {
-            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(), goodsReceived.getItems().stream()
-                            .map(GoodsReceivedEventItem::toEventItem)
-                            .toList(),
+            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(),
+                    convertToReceivableQtyMap(goodsReceived),
                     goodsReceived.getFormStatus());
         }
 
@@ -231,9 +231,7 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
 
             if(CommonUtils.isValidString(goodsReceived.getReferenceFormNo()))
                 purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(),
-                        goodsReceived.getItems().stream()
-                                .map(GoodsReceivedEventItem::toEventItem)
-                                .toList(),
+                        convertToReceivableQtyMap(goodsReceived),
                         goodsReceived.getFormStatus());
         }
         else
@@ -308,5 +306,11 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
         }
 
         return true;
+    }
+
+    private Map<Long, BigDecimal> convertToReceivableQtyMap(GoodsReceived goodsReceived) {
+        return goodsReceived.getItems()
+                .stream()
+                .collect(Collectors.toMap(k -> k.getItem().getId(), GoodsReceivedItem::getQty));
     }
 }

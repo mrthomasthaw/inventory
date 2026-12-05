@@ -13,7 +13,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -39,7 +41,7 @@ public class PurchaseOrderApiImpl implements PurchaseOrderApi {
     }
 
     @Override
-    public void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, List<GoodsReceivedEventItem> itemList, Integer grnFormStatus) {
-        purchaseOrderService.updatePurchaseOrderOnGRNSubmit(purchaseOrderNo, itemList, grnFormStatus);
+    public void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, Map<Long, BigDecimal> itemQtyMap, Integer grnFormStatus) {
+        purchaseOrderService.updatePurchaseOrderOnGRNSubmit(purchaseOrderNo, itemQtyMap, grnFormStatus);
     }
 }

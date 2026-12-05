@@ -1,10 +1,9 @@
 package com.mrthaw.inventory_backend.master_data.item.entity;
 
-import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
+import com.mrthaw.inventory_backend.common.base.AuditingEntity;
 import com.mrthaw.inventory_backend.master_data.main_category.entity.MainCategory;
 import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Entity

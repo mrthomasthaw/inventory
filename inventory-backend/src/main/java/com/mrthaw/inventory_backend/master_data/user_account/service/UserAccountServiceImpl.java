@@ -2,7 +2,7 @@ package com.mrthaw.inventory_backend.master_data.user_account.service;
 
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.master_data.user_account.dto.UserAccountCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.user_account.dto.UserAccountResponseDto;
 import com.mrthaw.inventory_backend.master_data.user_account.dto.UserAccountSearchRequestDto;
@@ -12,10 +12,7 @@ import com.mrthaw.inventory_backend.master_data.user_account.jpa_specification.U
 import com.mrthaw.inventory_backend.master_data.user_account.repo.UserAccountRepo;
 import com.mrthaw.inventory_backend.master_data.user_role.entity.UserRole;
 import com.mrthaw.inventory_backend.master_data.user_role.repo.UserRoleRepo;
-import jdk.jfr.consumer.RecordedStackTrace;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

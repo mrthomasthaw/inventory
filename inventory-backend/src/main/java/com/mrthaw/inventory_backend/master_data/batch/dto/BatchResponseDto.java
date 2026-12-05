@@ -1,7 +1,5 @@
 package com.mrthaw.inventory_backend.master_data.batch.dto;
 
-import com.mrthaw.inventory_backend.common.enum_constant.RecordStatus;
-import com.mrthaw.inventory_backend.master_data.batch.entity.Batch;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

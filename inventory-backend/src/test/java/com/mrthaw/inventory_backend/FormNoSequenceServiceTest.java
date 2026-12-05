@@ -1,10 +1,10 @@
 package com.mrthaw.inventory_backend;
 
-import com.mrthaw.inventory_backend.common.entity.FormNoSequence;
-import com.mrthaw.inventory_backend.common.enum_constant.FormType;
+import com.mrthaw.inventory_backend.form.form_no_sequence.entity.FormNoSequence;
+import com.mrthaw.inventory_backend.common.util.constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
-import com.mrthaw.inventory_backend.common.repo.FormNoSequenceRepo;
-import com.mrthaw.inventory_backend.common.service.FormNoSequenceServiceImpl;
+import com.mrthaw.inventory_backend.form.form_no_sequence.repo.FormNoSequenceRepo;
+import com.mrthaw.inventory_backend.form.form_no_sequence.service.FormNoSequenceServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.master_data.batch.entity;
 
-import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
+import com.mrthaw.inventory_backend.common.base.AuditingEntity;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import jakarta.persistence.*;
 import lombok.*;

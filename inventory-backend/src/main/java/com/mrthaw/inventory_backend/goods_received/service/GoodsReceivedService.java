@@ -1,11 +1,11 @@
 package com.mrthaw.inventory_backend.goods_received.service;
 
-import com.mrthaw.inventory_backend.common.service.FormApprovalService;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.form.form_approval.approval.api.FormApprovalBasedService;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.goods_received.dto.*;
 import jakarta.validation.Valid;
 
-public interface GoodsReceivedService extends FormApprovalService {
+public interface GoodsReceivedService extends FormApprovalBasedService {
     
     GoodsReceivedDetailResponseDto findById(Long goodsReceivedId);
 

@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.master_data.business_partner.dto;
 
-import com.mrthaw.inventory_backend.common.util.CommonPageSearchRequestDto;
+import com.mrthaw.inventory_backend.common.web.request.CommonPageSearchRequestDto;
 import lombok.Getter;
 import lombok.Setter;
 

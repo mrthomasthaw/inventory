@@ -1,7 +1,7 @@
 package com.mrthaw.inventory_backend;
 
-import com.mrthaw.inventory_backend.common.enum_constant.RecordStatus;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.util.constant.RecordStatus;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.master_data.business_partner.dto.BusinessPartnerResponseDto;
 import com.mrthaw.inventory_backend.master_data.business_partner.dto.BusinessPartnerSearchRequestDto;
 import com.mrthaw.inventory_backend.master_data.business_partner.entity.BusinessPartner;
@@ -12,13 +12,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

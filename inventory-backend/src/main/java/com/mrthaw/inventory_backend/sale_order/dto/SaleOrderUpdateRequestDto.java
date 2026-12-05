@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.sale_order.dto;
 
-import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
+import com.mrthaw.inventory_backend.form.form_approval.approval.api.FormApprovalBasedRequestDto;
 import com.mrthaw.inventory_backend.common.validator.UniqueItemList;
 import jakarta.validation.Valid;
 import lombok.Getter;

@@ -1,7 +1,7 @@
 package com.mrthaw.inventory_backend.sale_order.controller;
 
-import com.mrthaw.inventory_backend.common.response.ApiResponse;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.ApiResponse;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.sale_order.dto.*;
 import com.mrthaw.inventory_backend.sale_order.service.SaleOrderService;
 import jakarta.validation.Valid;
@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.hibernate.LockMode;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController

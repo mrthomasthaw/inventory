@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.sale_order.dto;
 
-import com.mrthaw.inventory_backend.common.util.CommonPageSearchRequestDto;
+import com.mrthaw.inventory_backend.common.web.request.CommonPageSearchRequestDto;
 import lombok.Getter;
 
 import java.time.LocalDate;

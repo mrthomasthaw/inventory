@@ -2,7 +2,7 @@ package com.mrthaw.inventory_backend.master_data.business_partner.service;
 
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.master_data.business_partner.dto.BusinessPartnerCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.business_partner.dto.BusinessPartnerResponseDto;
 import com.mrthaw.inventory_backend.master_data.business_partner.dto.BusinessPartnerSearchRequestDto;
@@ -11,8 +11,6 @@ import com.mrthaw.inventory_backend.master_data.business_partner.entity.Business
 import com.mrthaw.inventory_backend.master_data.business_partner.jpa_specification.BusinessPartnerSpecification;
 import com.mrthaw.inventory_backend.master_data.business_partner.repo.BusinessPartnerRepo;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

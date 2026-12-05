@@ -1,11 +1,9 @@
 package com.mrthaw.inventory_backend.purchase_order.event;
 
-import com.mrthaw.inventory_backend.common.enum_constant.FormType;
-import com.mrthaw.inventory_backend.common.util.CommonUtils;
-import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
-import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewedEvent;
-import com.mrthaw.inventory_backend.form_approval.approval.event.SubmitForApprovalEvent;
-import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
+import com.mrthaw.inventory_backend.common.util.constant.FormType;
+import com.mrthaw.inventory_backend.form.form_approval.approval.event.ApprovalReviewCompletionEvent;
+import com.mrthaw.inventory_backend.form.form_approval.approval.event.SubmitForApprovalEvent;
+import com.mrthaw.inventory_backend.form.form_approval.approval_setting.api.ApprovalSettingApi;
 
 import com.mrthaw.inventory_backend.purchase_order.service.PurchaseOrderService;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +12,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.swing.text.html.FormSubmitEvent;
 import java.util.Map;
 
 @Component

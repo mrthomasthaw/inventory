@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.common.util;
 
-import com.mrthaw.inventory_backend.form_approval.approval.exception.ApprovalException;
+import com.mrthaw.inventory_backend.form.form_approval.approval.exception.ApprovalException;
 import org.jspecify.annotations.NonNull;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.web.bind.MethodArgumentNotValidException;

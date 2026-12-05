@@ -1,7 +1,7 @@
 package com.mrthaw.inventory_backend.inventory.stock_balance.service;
 
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.inventory.stock_balance.aop.StockLogging;
 import com.mrthaw.inventory_backend.inventory.stock_balance.dto.StockBalanceResponseDto;
 import com.mrthaw.inventory_backend.inventory.stock_balance.dto.StockBalanceSearchRequestDto;
@@ -15,7 +15,6 @@ import com.mrthaw.inventory_backend.master_data.business_location.entity.Busines
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.NonNull;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -26,8 +25,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -164,6 +161,7 @@ public class StockBalanceServiceImpl implements StockBalanceService {
         }
 
     }
+
 
     @Override
     public void handleStockPending(StockTransactionEvent stockEvent) {

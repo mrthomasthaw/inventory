@@ -3,6 +3,7 @@ package com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.websocket.CloseReason;
 import lombok.Getter;
+import org.springframework.stereotype.Component;
 
 import javax.crypto.spec.OAEPParameterSpec;
 import java.util.Arrays;

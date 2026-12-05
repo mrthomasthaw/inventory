@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.sale_order.event;
 
-import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
+import com.mrthaw.inventory_backend.form.form_approval.approval.event.ApprovalReviewCompletionEvent;
 import com.mrthaw.inventory_backend.sale_order.service.SaleOrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

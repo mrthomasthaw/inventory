@@ -5,7 +5,9 @@ import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
 import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderDetailResponseDto;
 import jakarta.persistence.LockModeType;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface PurchaseOrderApi {
@@ -18,5 +20,5 @@ public interface PurchaseOrderApi {
     PurchaseOrderDetailResponseDto findByPONo(String purchaseOrderNo);
 
 
-    void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, List<GoodsReceivedEventItem> itemList, Integer grnFormStatus);
+    void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, Map<Long, BigDecimal> itemReceivedQtyMap, Integer grnFormStatus);
 }

@@ -1,7 +1,6 @@
 package com.mrthaw.inventory_backend.goods_issued.dto;
 
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.common.validator.UniqueItemList;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
 import com.mrthaw.inventory_backend.goods_issued.entity.GoodsIssued;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -1,12 +1,10 @@
 package com.mrthaw.inventory_backend.goods_issued.entity;
 
-import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
-import com.mrthaw.inventory_backend.common.entity.BaseEntity;
+import com.mrthaw.inventory_backend.common.base.AuditingEntity;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 
 import jakarta.persistence.*;
 import lombok.*;
-import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
 

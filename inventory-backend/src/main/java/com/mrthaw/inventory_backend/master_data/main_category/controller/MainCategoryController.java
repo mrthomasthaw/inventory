@@ -1,13 +1,12 @@
 package com.mrthaw.inventory_backend.master_data.main_category.controller;
 
-import com.mrthaw.inventory_backend.common.response.ApiResponse;
+import com.mrthaw.inventory_backend.common.web.response.ApiResponse;
 import com.mrthaw.inventory_backend.master_data.main_category.dto.MainCategoryCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.main_category.dto.MainCategoryResponseDto;
 import com.mrthaw.inventory_backend.master_data.main_category.dto.MainCategoryUpdateRequestDto;
 import com.mrthaw.inventory_backend.master_data.main_category.service.MainCategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 

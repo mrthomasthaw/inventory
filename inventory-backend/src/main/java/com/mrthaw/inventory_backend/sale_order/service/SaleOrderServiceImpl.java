@@ -1,21 +1,19 @@
 package com.mrthaw.inventory_backend.sale_order.service;
 
-import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.common.enum_constant.FormType;
+import com.mrthaw.inventory_backend.form.form_approval.approval.api.FormApprovalBasedRequestDto;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
+import com.mrthaw.inventory_backend.common.util.constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.exception.InvalidFormStatusException;
 import com.mrthaw.inventory_backend.common.exception.ItemMismatchException;
 import com.mrthaw.inventory_backend.common.exception.ItemQtyExceedException;
-import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
-import com.mrthaw.inventory_backend.common.util.PageResult;
-import com.mrthaw.inventory_backend.form_approval.approval.enum_constant.ApprovalStatus;
-import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
-import com.mrthaw.inventory_backend.form_approval.approval.event.SubmitForApprovalEvent;
-import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
-import com.mrthaw.inventory_backend.goods_issued.entity.GoodsIssued;
-import com.mrthaw.inventory_backend.goods_issued.entity.GoodsIssuedItem;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
+import com.mrthaw.inventory_backend.form.form_approval.approval.enum_constant.ApprovalStatus;
+import com.mrthaw.inventory_backend.form.form_approval.approval.event.ApprovalReviewCompletionEvent;
+import com.mrthaw.inventory_backend.form.form_approval.approval.event.SubmitForApprovalEvent;
+import com.mrthaw.inventory_backend.form.form_approval.approval_setting.api.ApprovalSettingApi;
+import com.mrthaw.inventory_backend.form.form_no_sequence.api.FormNoSequenceApi;
 import com.mrthaw.inventory_backend.goods_issued.event.GoodsIssuedEventItem;
 import com.mrthaw.inventory_backend.goods_issued.event.GoodsIssuedSubmitEvent;
 import com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType;
@@ -23,7 +21,6 @@ import com.mrthaw.inventory_backend.inventory.stock_balance.event.StockEventItem
 import com.mrthaw.inventory_backend.inventory.stock_balance.event.StockTransactionEvent;
 import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import com.mrthaw.inventory_backend.master_data.business_partner.entity.BusinessPartner;
-import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import com.mrthaw.inventory_backend.sale_order.dto.*;
 import com.mrthaw.inventory_backend.sale_order.entity.SaleOrder;
 import com.mrthaw.inventory_backend.sale_order.entity.SaleOrderItem;
@@ -38,7 +35,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -51,7 +47,7 @@ public class SaleOrderServiceImpl implements SaleOrderService {
 
     private final SaleOrderRepo saleOrderRepo;
 
-    private final FormNoSequenceService formNoSequenceService;
+    private final FormNoSequenceApi formNoSequenceApi;
 
     private final ApprovalSettingApi approvalSettingApi;
 
@@ -84,7 +80,7 @@ public class SaleOrderServiceImpl implements SaleOrderService {
                 .toList());
 
         if(createRequestDto.isFormSubmit()) {
-            saleOrder.setSaleOrderNo(formNoSequenceService.generateNextFormNo(FormType.SALE_ORDER.getCode()));
+            saleOrder.setSaleOrderNo(formNoSequenceApi.generateNextFormNo(FormType.SALE_ORDER.getCode()));
             saleOrder.setFormStatus(evaluateFormStatus());
 
             eventPublisher.publishEvent(StockTransactionEvent.builder()
@@ -141,7 +137,7 @@ public class SaleOrderServiceImpl implements SaleOrderService {
 
 
         if(updateRequestDto.isFormSubmit()) {
-            saleOrder.setSaleOrderNo(formNoSequenceService.generateNextFormNo(FormType.SALE_ORDER.getCode()));
+            saleOrder.setSaleOrderNo(formNoSequenceApi.generateNextFormNo(FormType.SALE_ORDER.getCode()));
             saleOrder.setFormStatus(evaluateFormStatus());
 
             eventPublisher.publishEvent(StockTransactionEvent.builder()

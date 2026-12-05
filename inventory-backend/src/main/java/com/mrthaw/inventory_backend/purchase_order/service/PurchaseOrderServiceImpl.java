@@ -1,24 +1,20 @@
 package com.mrthaw.inventory_backend.purchase_order.service;
 
-import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.common.enum_constant.FormType;
+import com.mrthaw.inventory_backend.form.form_approval.approval.api.FormApprovalBasedRequestDto;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
+import com.mrthaw.inventory_backend.common.util.constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.exception.InvalidFormStatusException;
-import com.mrthaw.inventory_backend.common.service.FormApprovalService;
-import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 
-import com.mrthaw.inventory_backend.form_approval.approval.enum_constant.ApprovalStatus;
-import com.mrthaw.inventory_backend.form_approval.approval.event.ApprovalReviewCompletionEvent;
-import com.mrthaw.inventory_backend.form_approval.approval.event.SubmitForApprovalEvent;
-import com.mrthaw.inventory_backend.form_approval.approval_setting.api.ApprovalSettingApi;
-import com.mrthaw.inventory_backend.goods_received.event.GoodsReceivedEventItem;
+import com.mrthaw.inventory_backend.form.form_approval.approval.enum_constant.ApprovalStatus;
+import com.mrthaw.inventory_backend.form.form_approval.approval.event.ApprovalReviewCompletionEvent;
+import com.mrthaw.inventory_backend.form.form_approval.approval.event.SubmitForApprovalEvent;
+import com.mrthaw.inventory_backend.form.form_approval.approval_setting.api.ApprovalSettingApi;
+import com.mrthaw.inventory_backend.form.form_no_sequence.api.FormNoSequenceApi;
 import com.mrthaw.inventory_backend.master_data.business_partner.entity.BusinessPartner;
 import com.mrthaw.inventory_backend.purchase_order.dto.*;
 import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrder;
-import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderFormApprovalEvent;
-import com.mrthaw.inventory_backend.purchase_order.event.PurchaseOrderSaveEvent;
 import com.mrthaw.inventory_backend.purchase_order.jpa_specification.PurchaseOrderSpecification;
 import com.mrthaw.inventory_backend.purchase_order.mapper.PurchaseOrderMapper;
 import com.mrthaw.inventory_backend.purchase_order.repo.PurchaseOrderRepo;
@@ -48,7 +44,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
     private final PurchaseOrderRepo purchaseOrderRepo;
 
-    private final FormNoSequenceService formNoSequenceService;
+    private final FormNoSequenceApi formNoSequenceApi;
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -78,7 +74,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
 
         if(createRequestDto.isFormSubmit()) {
-            purchaseOrder.setPurchaseOrderNo(formNoSequenceService.generateNextFormNo(FormType.PURCHASE_ORDER.getCode()));
+            purchaseOrder.setPurchaseOrderNo(formNoSequenceApi.generateNextFormNo(FormType.PURCHASE_ORDER.getCode()));
             purchaseOrder.setFormStatus(assignFormStatusOnSubmit());
 
             log.info("{}.....generated form no.... {}", Thread.currentThread().getName(), purchaseOrder.getPurchaseOrderNo());
@@ -139,7 +135,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         purchaseOrder.setRemark(updateRequestDto.getRemark());
 
         if(updateRequestDto.isFormSubmit()) {
-            purchaseOrder.setPurchaseOrderNo(formNoSequenceService.generateNextFormNo(FormType.PURCHASE_ORDER.getCode()));
+            purchaseOrder.setPurchaseOrderNo(formNoSequenceApi.generateNextFormNo(FormType.PURCHASE_ORDER.getCode()));
             purchaseOrder.setFormStatus(assignFormStatusOnSubmit());
         }
 
@@ -191,7 +187,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     }
 
     @Override
-    public void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, List<GoodsReceivedEventItem> itemList, Integer grnFormStatus) {
+    public void updatePurchaseOrderOnGRNSubmit(String purchaseOrderNo, Map<Long, BigDecimal> itemQtyMap, Integer grnFormStatus) {
 
         log.info("{}.....updatePurchaseOrderOnGRNSubmit start ", Thread.currentThread().getName());
         PurchaseOrder purchaseOrder = purchaseOrderRepo.findByPONoForUpdate(purchaseOrderNo, LockModeType.PESSIMISTIC_WRITE)
@@ -203,8 +199,6 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
         if(grnFormStatus.equals(FormStatus.COMPLETE.getCode())) { // When GRN status complete i.e Direct submit then update PO status and PO item line qty
             log.info("{}.....updating po item line qty", Thread.currentThread().getName());
-            Map<Long, BigDecimal> itemQtyMap = itemList.stream().collect(
-                    Collectors.toMap(GoodsReceivedEventItem::itemId, GoodsReceivedEventItem::qty));
 
             purchaseOrder.updateReceivedItemQtyList(itemQtyMap);
 

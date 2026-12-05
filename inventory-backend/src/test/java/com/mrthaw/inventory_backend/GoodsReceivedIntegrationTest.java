@@ -1,19 +1,18 @@
 package com.mrthaw.inventory_backend;
 
 
-import com.mrthaw.inventory_backend.common.entity.FormNoSequence;
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.common.enum_constant.FormType;
-import com.mrthaw.inventory_backend.common.repo.FormNoSequenceRepo;
-import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.form.form_no_sequence.entity.FormNoSequence;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
+import com.mrthaw.inventory_backend.common.util.constant.FormType;
+import com.mrthaw.inventory_backend.form.form_no_sequence.repo.FormNoSequenceRepo;
+import com.mrthaw.inventory_backend.form.form_no_sequence.service.FormNoSequenceService;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.goods_received.dto.GoodsReceivedResponseDto;
 import com.mrthaw.inventory_backend.goods_received.dto.GoodsReceivedSearchRequestDto;
 import com.mrthaw.inventory_backend.goods_received.entity.GoodsReceived;
 import com.mrthaw.inventory_backend.goods_received.mapper.GoodsReceivedMapper;
 import com.mrthaw.inventory_backend.goods_received.repo.GoodsReceivedRepo;
 import com.mrthaw.inventory_backend.goods_received.service.GoodsReceivedService;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,7 +1,6 @@
 package com.mrthaw.inventory_backend.purchase_order.dto;
 
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrder;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

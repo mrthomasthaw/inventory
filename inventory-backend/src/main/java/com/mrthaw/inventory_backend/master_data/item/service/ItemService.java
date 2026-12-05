@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.master_data.item.service;
 
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.master_data.item.dto.ItemCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.item.dto.ItemResponseDto;
 import com.mrthaw.inventory_backend.master_data.item.dto.ItemSearchRequestDto;

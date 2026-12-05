@@ -1,11 +1,11 @@
 package com.mrthaw.inventory_backend.goods_issued.service;
 
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
-import com.mrthaw.inventory_backend.common.enum_constant.FormType;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
+import com.mrthaw.inventory_backend.common.util.constant.FormType;
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.exception.InvalidFormStatusException;
-import com.mrthaw.inventory_backend.common.service.FormNoSequenceService;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.form.form_no_sequence.api.FormNoSequenceApi;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.goods_issued.dto.GoodsIssuedCreateRequestDto;
 import com.mrthaw.inventory_backend.goods_issued.dto.GoodsIssuedDetailResponseDto;
 import com.mrthaw.inventory_backend.goods_issued.dto.GoodsIssuedResponseDto;
@@ -19,7 +19,6 @@ import com.mrthaw.inventory_backend.goods_issued.repo.GoodsIssuedRepo;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import com.mrthaw.inventory_backend.sale_order.api.SaleOrderApi;
 import com.mrthaw.inventory_backend.sale_order.dto.SaleOrderDetailResponseDto;
-import com.mrthaw.inventory_backend.sale_order.dto.SaleOrderResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.LockMode;
 import org.springframework.context.ApplicationEventPublisher;
@@ -34,7 +33,7 @@ public class GoodsIssuedServiceImpl implements GoodsIssuedService {
 
     private final GoodsIssuedRepo goodsIssuedRepo;
 
-    private final FormNoSequenceService formNoSequenceService;
+    private final FormNoSequenceApi formNoSequenceApi;
 
     private final SaleOrderApi saleOrderApi;
 
@@ -49,7 +48,7 @@ public class GoodsIssuedServiceImpl implements GoodsIssuedService {
             throw new InvalidFormStatusException("Current form status is " + saleOrderResponseDto.getFormStatus().getDesc());
 
         GoodsIssued goodsIssued = GoodsIssued.builder()
-                .goodsIssuedNo(formNoSequenceService.generateNextFormNo(FormType.GOODS_ISSUED.getCode()))
+                .goodsIssuedNo(formNoSequenceApi.generateNextFormNo(FormType.GOODS_ISSUED.getCode()))
                 .goodsIssuedDate(createRequestDto.getGoodsIssuedDate())
                 .referenceFormNo(createRequestDto.getReferenceFormNo())
                 .formStatus(FormStatus.READY_TO_PROCESS.getCode())

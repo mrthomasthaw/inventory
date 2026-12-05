@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.master_data.business_location.entity;
 
-import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
+import com.mrthaw.inventory_backend.common.base.AuditingEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

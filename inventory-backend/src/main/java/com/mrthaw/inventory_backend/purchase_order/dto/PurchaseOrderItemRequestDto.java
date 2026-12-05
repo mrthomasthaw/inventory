@@ -1,13 +1,11 @@
 package com.mrthaw.inventory_backend.purchase_order.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.mrthaw.inventory_backend.common.dto.CommonItemListRequestDto;
-import com.mrthaw.inventory_backend.purchase_order.entity.PurchaseOrderItem;
+import com.mrthaw.inventory_backend.common.web.request.CommonItemListRequestDto;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;

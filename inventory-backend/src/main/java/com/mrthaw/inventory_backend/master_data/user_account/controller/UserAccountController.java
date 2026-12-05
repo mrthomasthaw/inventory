@@ -1,12 +1,11 @@
 package com.mrthaw.inventory_backend.master_data.user_account.controller;
 
-import com.mrthaw.inventory_backend.common.response.ApiResponse;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.ApiResponse;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.master_data.user_account.dto.UserAccountCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.user_account.dto.UserAccountResponseDto;
 import com.mrthaw.inventory_backend.master_data.user_account.dto.UserAccountSearchRequestDto;
 import com.mrthaw.inventory_backend.master_data.user_account.dto.UserAccountUpdateRequestDto;
-import com.mrthaw.inventory_backend.master_data.user_account.entity.UserAccount;
 import com.mrthaw.inventory_backend.master_data.user_account.service.UserAccountService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -2,7 +2,7 @@ package com.mrthaw.inventory_backend.master_data.business_location.service;
 
 import com.mrthaw.inventory_backend.common.exception.DataNotFoundException;
 import com.mrthaw.inventory_backend.common.util.CommonUtils;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLocationCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLocationResponseDto;

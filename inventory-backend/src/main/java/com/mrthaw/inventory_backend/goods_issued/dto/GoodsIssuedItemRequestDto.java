@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.goods_issued.dto;
 
-import com.mrthaw.inventory_backend.common.dto.CommonItemListRequestDto;
+import com.mrthaw.inventory_backend.common.web.request.CommonItemListRequestDto;
 import com.mrthaw.inventory_backend.goods_issued.entity.GoodsIssuedItem;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;

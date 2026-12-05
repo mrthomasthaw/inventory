@@ -1,8 +1,7 @@
 package com.mrthaw.inventory_backend.sale_order.entity;
 
-import com.mrthaw.inventory_backend.common.entity.AuditingEntity;
-import com.mrthaw.inventory_backend.common.entity.BaseEntity;
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
+import com.mrthaw.inventory_backend.common.base.BaseEntity;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
 import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import com.mrthaw.inventory_backend.master_data.business_partner.entity.BusinessPartner;
 import jakarta.persistence.*;

@@ -1,14 +1,8 @@
 package com.mrthaw.inventory_backend.sale_order.dto;
 
-import com.mrthaw.inventory_backend.common.dto.CommonItemListRequestDto;
-import com.mrthaw.inventory_backend.master_data.batch.entity.Batch;
-import com.mrthaw.inventory_backend.master_data.item.entity.Item;
-import com.mrthaw.inventory_backend.master_data.unit.entity.Unit;
-import com.mrthaw.inventory_backend.sale_order.entity.SaleOrderItem;
+import com.mrthaw.inventory_backend.common.web.request.CommonItemListRequestDto;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;

@@ -1,7 +1,7 @@
 package com.mrthaw.inventory_backend.inventory.stock_history.controller;
 
-import com.mrthaw.inventory_backend.common.response.ApiResponse;
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.ApiResponse;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.inventory.stock_history.dto.StockHistoryResponseDto;
 import com.mrthaw.inventory_backend.inventory.stock_history.dto.StockHistorySearchRequestDto;
 import com.mrthaw.inventory_backend.inventory.stock_history.service.StockHistoryService;

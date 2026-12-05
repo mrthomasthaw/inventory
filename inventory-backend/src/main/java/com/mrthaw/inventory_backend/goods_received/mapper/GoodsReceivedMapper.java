@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.goods_received.mapper;
 
-import com.mrthaw.inventory_backend.common.enum_constant.FormStatus;
+import com.mrthaw.inventory_backend.common.util.constant.FormStatus;
 import com.mrthaw.inventory_backend.goods_received.dto.GoodsReceivedDetailResponseDto;
 import com.mrthaw.inventory_backend.goods_received.dto.GoodsReceivedItemRequestDto;
 import com.mrthaw.inventory_backend.goods_received.dto.GoodsReceivedResponseDto;

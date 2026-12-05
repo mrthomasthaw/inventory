@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.common.validator;
 
-import com.mrthaw.inventory_backend.common.dto.CommonItemListRequestDto;
+import com.mrthaw.inventory_backend.common.web.request.CommonItemListRequestDto;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 

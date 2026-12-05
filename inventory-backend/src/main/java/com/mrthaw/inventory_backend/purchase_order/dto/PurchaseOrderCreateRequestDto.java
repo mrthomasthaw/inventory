@@ -1,6 +1,6 @@
 package com.mrthaw.inventory_backend.purchase_order.dto;
 
-import com.mrthaw.inventory_backend.common.dto.FormApprovalBasedRequestDto;
+import com.mrthaw.inventory_backend.form.form_approval.approval.api.FormApprovalBasedRequestDto;
 import com.mrthaw.inventory_backend.common.validator.UniqueItemList;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -14,7 +14,6 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Builder
 @AllArgsConstructor

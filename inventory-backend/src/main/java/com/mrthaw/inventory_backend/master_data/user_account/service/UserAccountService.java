@@ -1,7 +1,7 @@
 package com.mrthaw.inventory_backend.master_data.user_account.service;
 
 
-import com.mrthaw.inventory_backend.common.util.PageResult;
+import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.master_data.user_account.dto.UserAccountCreateRequestDto;
 import com.mrthaw.inventory_backend.master_data.user_account.dto.UserAccountResponseDto;
 import com.mrthaw.inventory_backend.master_data.user_account.dto.UserAccountSearchRequestDto;
