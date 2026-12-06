@@ -12,7 +12,8 @@ public enum ApiResponseCode {
     INVALID_FORM_STATUS(-49, "invalid form status"),
     ITEM_QTY_EXCEED(-87, "item qty exceed"),
     ITEM_MISMATCH(-47, "item mismatch"),
-    APPROVAL_ERROR(-982, "approval error occurs"),;
+    APPROVAL_ERROR(-982, "approval error occurs");
+
     int code;
     String desc;
 

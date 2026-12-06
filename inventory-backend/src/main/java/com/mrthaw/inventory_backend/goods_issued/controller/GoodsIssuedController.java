@@ -1,5 +1,6 @@
 package com.mrthaw.inventory_backend.goods_issued.controller;
 
+import com.mrthaw.inventory_backend.common.util.constant.RequestHeaderConstant;
 import com.mrthaw.inventory_backend.common.web.response.ApiResponse;
 import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.goods_issued.dto.GoodsIssuedCreateRequestDto;
@@ -33,7 +34,7 @@ public class GoodsIssuedController {
 
     @PostMapping
     public ApiResponse<Map<String, Object>> createGoodsIssued(@Valid @RequestBody GoodsIssuedCreateRequestDto createRequestDto,
-                                                              @RequestHeader("X-Request-ID") String requestId) {
+                                                              @RequestHeader(RequestHeaderConstant.CLIENT_REQUEST_ID) String requestId) {
         return ApiResponse.success(Map.of("goodsIssuedId", goodsIssuedService.createGoodsIssued(createRequestDto, requestId)));
     }
 }

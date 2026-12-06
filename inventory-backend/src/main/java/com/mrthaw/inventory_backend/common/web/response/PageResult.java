@@ -44,4 +44,8 @@ public class PageResult<T> {
         return PageRequest.of(Math.max(searchRequestDto.getPage(), 0), searchRequestDto.getPageSize(), sort);
     }
 
+    public static Pageable createPageable(int pageNo,  int pageSize) {
+        return PageRequest.of(pageNo, pageSize, Sort.by("id").descending());
+    }
+
 }

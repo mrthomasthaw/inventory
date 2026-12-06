@@ -1,5 +1,6 @@
 package com.mrthaw.inventory_backend.purchase_order.controller;
 
+import com.mrthaw.inventory_backend.common.util.constant.RequestHeaderConstant;
 import com.mrthaw.inventory_backend.common.web.response.ApiResponse;
 import com.mrthaw.inventory_backend.common.web.response.PageResult;
 import com.mrthaw.inventory_backend.purchase_order.dto.*;
@@ -35,7 +36,7 @@ public class PurchaseOrderController {
 
     @PostMapping
     public ApiResponse<Map<String, Object>> createPurchaseOrder(@Valid @RequestBody PurchaseOrderCreateRequestDto createRequestDto,
-                                                                @RequestHeader("X-Request-Id") String requestId) {
+                                                                @RequestHeader(RequestHeaderConstant.CLIENT_REQUEST_ID) String requestId) {
         return ApiResponse.success(Map.of("purchaseOrderId", purchaseOrderService.createPurchaseOrder(createRequestDto, requestId)));
     }
 
