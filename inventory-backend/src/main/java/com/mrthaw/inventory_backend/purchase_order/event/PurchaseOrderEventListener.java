@@ -8,11 +8,9 @@ import com.mrthaw.inventory_backend.form.form_approval.approval_setting.api.Appr
 import com.mrthaw.inventory_backend.purchase_order.service.PurchaseOrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import java.util.Map;
 
 @Component
 @Slf4j
@@ -21,27 +19,23 @@ public class PurchaseOrderEventListener {
 
     private final PurchaseOrderService purchaseOrderService;
 
-    private final ApprovalSettingApi approvalSettingApi;
 
-    private final ApplicationEventPublisher applicationEventPublisher;
-
-    @EventListener(condition = "#event.formType == 1")
+    @EventListener(condition = "#event.formType == T(com.mrthaw.inventory_backend.common.util.constant.FormType).PURCHASE_ORDER.code")
     public void handleFormApprovalCompletionEvent(ApprovalReviewCompletionEvent event) {
         log.info("PO form approval completion event ");
         purchaseOrderService.onFormApprovalDone(event);
     }
 
-    @EventListener
-    public void handlePurchaseOrderSubmittedEvent(PurchaseOrderSaveEvent event) {
-        if(approvalSettingApi.isApprovalRequired(event.getFormType())) {
-            applicationEventPublisher.publishEvent(SubmitForApprovalEvent.builder()
-                    .formId(event.getFormId())
-                    .formNo(event.getFormNo())
-                    .approversAndLevels(event.getApproversAndLevels())
-                    .entityAttributes(Map.of())
-                    .formSubmitted(true)
-                    .formType(FormType.PURCHASE_ORDER.getCode())
-                    .build());
-        }
-    }
+//    @EventListener
+//    public void handlePurchaseOrderSubmittedEvent(PurchaseOrderSaveEvent event) {
+//        if(approvalSettingApi.isApprovalRequired(event.getFormType())) {
+//            applicationEventPublisher.publishEvent(SubmitForApprovalEvent.builder()
+//                    .formId(event.getFormId())
+//                    .formNo(event.getFormNo())
+//                    .approversAndLevels(event.getApproversAndLevels())
+//                    .formSubmitted(true)
+//                    .formType(FormType.PURCHASE_ORDER.getCode())
+//                    .build());
+//        }
+//    }
 }

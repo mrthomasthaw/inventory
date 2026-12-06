@@ -14,21 +14,21 @@ public class StockBalanceEventListener {
     private final StockBalanceService stockBalanceService;
 
     //grn approval, grn direct submit
-    @EventListener(condition = "#event.transactionType == 1")
+    @EventListener(condition = "#event.transactionType == T(com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType).TRANSACTION_IN.code")
     public void handleStockInEvent(StockTransactionEvent event) {
         log.info("Stock in event");
 
         stockBalanceService.handleStockIn(event);
     }
 
-    @EventListener(condition = "#event.transactionType == 3")
+    @EventListener(condition = "#event.transactionType == T(com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType).TRANSACTION_PENDING.code")
     public void handleStockPendingEvent(StockTransactionEvent event) {
         log.info("Stock pending event");
 
         stockBalanceService.handleStockPending(event);
     }
 
-    @EventListener(condition = "#event.transactionType == 4")
+    @EventListener(condition = "#event.transactionType == T(com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType).TRANSACTION_PENDING_ROLLBACK.code")
     public void handleStockPendingRollBack(StockTransactionEvent event) {
         log.info("Stock pending rollback");
 

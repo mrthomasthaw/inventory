@@ -138,11 +138,11 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
         }
 
         //This should only be called when the form is complete
-        if(CommonUtils.isValidString(createRequestDto.getPurchaseOrderNo())) {
-            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(),
-                    convertToReceivableQtyMap(goodsReceived),
-                    goodsReceived.getFormStatus());
-        }
+//        if(CommonUtils.isValidString(createRequestDto.getPurchaseOrderNo())) {
+//            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(),
+//                    convertToReceivableQtyMap(goodsReceived),
+//                    goodsReceived.getFormStatus());
+//        }
 
         return goodsReceived.getId();
     }
@@ -205,12 +205,12 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
             onGoodsReceivedFormCompletion(goodsReceived);
         }
 
-        //This should only be called when the form is complete and you cannot put it in on onGoodsReceivedFormCompletion()
-        if(CommonUtils.isValidString(updateRequestDto.getPurchaseOrderNo())) {
-            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(),
-                    convertToReceivableQtyMap(goodsReceived),
-                    goodsReceived.getFormStatus());
-        }
+        //This should only be called when the form is complete
+//        if(CommonUtils.isValidString(updateRequestDto.getPurchaseOrderNo())) {
+//            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(),
+//                    convertToReceivableQtyMap(goodsReceived),
+//                    goodsReceived.getFormStatus());
+//        }
 
 
         System.out.println("Update GRN End...");
@@ -229,16 +229,11 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
         if(event.approvalStatus().equals(ApprovalStatus.APPROVED.getCode())) {
             goodsReceived.setFormStatus(FormStatus.COMPLETE.getCode());
 
-            if(CommonUtils.isValidString(goodsReceived.getReferenceFormNo()))
-                purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(),
-                        convertToReceivableQtyMap(goodsReceived),
-                        goodsReceived.getFormStatus());
+            onGoodsReceivedFormCompletion(goodsReceived);
         }
         else
             goodsReceived.setFormStatus(FormStatus.REJECT.getCode());
 
-        //send event to stock balance
-        onGoodsReceivedFormCompletion(goodsReceived);
     }
 
     private void sendPendingApprovalEvent(FormApprovalBasedRequestDto updateRequestDto, GoodsReceived goodsReceived) {
@@ -246,13 +241,18 @@ public class GoodsReceivedServiceImpl implements GoodsReceivedService {
                 .formId(goodsReceived.getId())
                 .formNo(goodsReceived.getGoodsReceivedNo())
                 .approversAndLevels(updateRequestDto.getApprovalUserIdAndLevel())
-                .entityAttributes(Map.of())
                 .formSubmitted(updateRequestDto.isFormSubmit())
                 .formType(FormType.GOODS_RECEIVED.getCode())
                 .build());
     }
 
     private void onGoodsReceivedFormCompletion(GoodsReceived goodsReceived) {
+
+        if(CommonUtils.isValidString(goodsReceived.getReferenceFormNo())) {
+            purchaseOrderApi.updatePurchaseOrderOnGRNSubmit(goodsReceived.getReferenceFormNo(),
+                    convertToReceivableQtyMap(goodsReceived),
+                    goodsReceived.getFormStatus());
+        }
 
         StockTransactionEvent event = StockTransactionEvent.builder()
                 .formNo(goodsReceived.getGoodsReceivedNo())

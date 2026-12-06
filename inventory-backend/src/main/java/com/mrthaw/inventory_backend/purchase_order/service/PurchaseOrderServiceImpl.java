@@ -50,8 +50,6 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
     private final ApprovalSettingApi approvalSettingApi;
 
-    @PersistenceContext
-    private EntityManager entityManager;
 
     @Override
     public PageResult<PurchaseOrderResponseDto> searchPurchaseOrders(PurchaseOrderSearchRequestDto searchRequestDto) {
@@ -66,7 +64,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
         PurchaseOrder purchaseOrder = PurchaseOrder.builder()
                 .purchaseDate(createRequestDto.getPurchaseDate())
-                .supplier(entityManager.getReference(BusinessPartner.class, createRequestDto.getSupplierId()))
+                .supplier(new BusinessPartner(createRequestDto.getSupplierId()))
                 .remark(createRequestDto.getRemark())
                 .discountRate(createRequestDto.getDiscountRate())
                 .idempotentKey(requestId)
@@ -102,16 +100,6 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         return purchaseOrder.getId();
     }
 
-    private Map<String, Object> buildIncludedFieldsForSaveEvent(PurchaseOrder purchaseOrder) {
-        String purchaseOrderNo = purchaseOrder.getPurchaseOrderNo() != null ? purchaseOrder.getPurchaseOrderNo() : "";
-        String supplier = purchaseOrder.getSupplier() != null ?  purchaseOrder.getSupplier().getName() : "";
-
-        return Map.of("purchaseOrderNo", purchaseOrderNo,
-                "supplier", supplier == null ? "" : supplier,
-                "purchaseDate", purchaseOrder.getPurchaseDate(),
-                "totalQty", purchaseOrder.getTotalQty(),
-                "totalAmount", purchaseOrder.getTotalAmount());
-    }
 
     private Integer assignFormStatusOnSubmit() {
         if(approvalSettingApi.isApprovalRequired(FormType.PURCHASE_ORDER.getCode()))
@@ -144,7 +132,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         }
 
         if(updateRequestDto.getSupplierId() != null) {
-            purchaseOrder.setSupplier(entityManager.getReference(BusinessPartner.class, updateRequestDto.getSupplierId()));
+            purchaseOrder.setSupplier(new BusinessPartner(updateRequestDto.getSupplierId()));
         }
 
         if(! updateRequestDto.getItemList().isEmpty()) {
@@ -166,7 +154,6 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
                 .formId(purchaseOrder.getId())
                 .formNo(purchaseOrder.getPurchaseOrderNo())
                 .approversAndLevels(updateRequestDto.getApprovalUserIdAndLevel())
-                .entityAttributes(Map.of())
                 .formSubmitted(true)
                 .formType(FormType.PURCHASE_ORDER.getCode())
                 .build());

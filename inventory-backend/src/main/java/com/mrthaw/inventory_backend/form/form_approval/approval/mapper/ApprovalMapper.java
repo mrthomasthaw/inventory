@@ -32,7 +32,6 @@ public class ApprovalMapper {
                 .formNo(event.getFormNo())
                 .approversAndLevels(event.getApproversAndLevels())
                 .formType(event.getFormType())
-                .referenceEntityFields(event.getEntityAttributes())
                 .formSubmitted(event.isFormSubmitted())
                 .build();
     }

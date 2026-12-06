@@ -14,14 +14,9 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class GoodsReceivedEventListener {
 
-    private final ApplicationEventPublisher eventPublisher;
-
     private final GoodsReceivedService goodsReceivedService;
 
-    private final ApprovalSettingApi approvalSettingApi;
-
-
-    @EventListener(condition = "#event.formType == 2")
+    @EventListener(condition = "#event.formType == T(com.mrthaw.inventory_backend.common.util.constant.FormType).GOODS_RECEIVED.code")
     public void handleFormApprovalCompletionEvent(ApprovalReviewCompletionEvent event) {
         log.info("GRN review completion event...");
 

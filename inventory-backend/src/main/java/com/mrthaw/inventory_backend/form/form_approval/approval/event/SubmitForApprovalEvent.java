@@ -16,7 +16,6 @@ public class SubmitForApprovalEvent {
     private Long formId;
     private String formNo;
     private Map<Long, Integer> approversAndLevels;
-    private Map<String, Object> entityAttributes;
     private Integer formType;
     private boolean formSubmitted;
 }
