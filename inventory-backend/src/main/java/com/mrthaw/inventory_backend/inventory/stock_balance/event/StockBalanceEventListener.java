@@ -34,4 +34,18 @@ public class StockBalanceEventListener {
 
         stockBalanceService.handleStockPendingRollback(event);
     }
+
+    @EventListener(condition = "#event.transactionType == T(com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType).TRANSACTION_OUT.code")
+    public void handleStockOutEvent(StockTransactionEvent event) {
+        log.info("Stock out event");
+
+        stockBalanceService.handleStockOut(event);
+    }
+
+    @EventListener(condition = "#event.transactionType == T(com.mrthaw.inventory_backend.inventory.stock_balance.enum_constant.StockTransactionType).TRANSACTION_OUT_DIRECT.code")
+    public void handleStockOutDirectEvent(StockTransactionEvent event) {
+        log.info("Stock out direct event");
+
+        stockBalanceService.handleStockOutDirect(event);
+    }
 }

@@ -7,6 +7,8 @@ import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLo
 import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLocationUpdateRequestDto;
 import jakarta.validation.Valid;
 
+import java.util.List;
+
 
 public interface BusinessLocationService {
 
@@ -15,4 +17,6 @@ public interface BusinessLocationService {
     void updateBusinessLocation(@Valid BusinessLocationUpdateRequestDto updateRequestDto);
 
     PageResult<BusinessLocationResponseDto> searchBusinessLocations(BusinessLocationSearchRequestDto searchDto);
+
+    List<BusinessLocationResponseDto> getAllBusinessLocations();
 }

@@ -1,8 +1,8 @@
 package com.mrthaw.inventory_backend;
 
-import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderCreateRequestDto;
-import com.mrthaw.inventory_backend.purchase_order.dto.PurchaseOrderItemRequestDto;
-import com.mrthaw.inventory_backend.purchase_order.service.PurchaseOrderService;
+import com.mrthaw.inventory_backend.purchase.purchase_order.dto.PurchaseOrderCreateRequestDto;
+import com.mrthaw.inventory_backend.purchase.purchase_order.dto.PurchaseOrderItemRequestDto;
+import com.mrthaw.inventory_backend.purchase.purchase_order.service.PurchaseOrderService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

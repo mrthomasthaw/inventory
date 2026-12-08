@@ -9,11 +9,14 @@ import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLo
 import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLocationSearchRequestDto;
 import com.mrthaw.inventory_backend.master_data.business_location.dto.BusinessLocationUpdateRequestDto;
 import com.mrthaw.inventory_backend.master_data.business_location.jpa_specification.BusinessLocationSpecification;
+import com.mrthaw.inventory_backend.master_data.business_location.mapper.BusinessLocationMapper;
 import com.mrthaw.inventory_backend.master_data.business_location.repo.BusinessLocationRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional
@@ -59,5 +62,13 @@ public class BusinessLocationServiceImpl implements BusinessLocationService{
     public PageResult<BusinessLocationResponseDto> searchBusinessLocations(BusinessLocationSearchRequestDto searchDto) {
         return PageResult.toPageResult(businessLocationRepo.findAll(BusinessLocationSpecification.createSearchSpecification(searchDto),
                 PageResult.createPageable(searchDto, Sort.by("id").descending())), BusinessLocationResponseDto::toDto);
+    }
+
+    @Override
+    public List<BusinessLocationResponseDto> getAllBusinessLocations() {
+        return businessLocationRepo.findAll()
+                .stream()
+                .map(BusinessLocationMapper::toDto)
+                .toList();
     }
 }

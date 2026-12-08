@@ -159,7 +159,7 @@ const SaleOrderView = {
         <div v-if="isFormOpen" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
                 <h2 class="text-xl font-bold text-gray-900">
-                    {{ isEditing ? 'Edit Sale Order (' + form.saleOrderNo + ')' : 'Create New Sale Order' }}
+                    {{ isEditing ? 'Edit Sale Order' + (form.saleOrderNo ? ' (' + form.saleOrderNo + ')' : '') : 'Create New Sale Order' }}
                 </h2>
                 <button @click="closeForm" class="text-sm text-gray-500 hover:text-gray-700">✕ Cancel</button>
             </div>

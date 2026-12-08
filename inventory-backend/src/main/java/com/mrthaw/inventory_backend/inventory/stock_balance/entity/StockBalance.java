@@ -80,4 +80,18 @@ public class StockBalance extends AuditingEntity {
 
         this.availableQty = this.availableQty.add(qty);
     }
+
+    public void subtractPendingQty(BigDecimal qty) {
+        if(qty == null)
+            throw new IllegalArgumentException("Qty is invalid");
+
+        this.pendingQty = this.pendingQty.subtract(qty);
+    }
+
+    public void subtractAvailableQty(BigDecimal qty) {
+        if(qty == null)
+            throw new IllegalArgumentException("Qty is invalid");
+
+        this.availableQty = this.availableQty.subtract(qty);
+    }
 }

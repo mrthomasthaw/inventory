@@ -14,9 +14,10 @@ import java.util.Optional;
 public enum StockTransactionType {
 
     TRANSACTION_IN(1, "Transaction In"),
-    TRANSACTION_OUT(2, "Transaction Out"),
+    TRANSACTION_OUT(2, "Transaction Out"), // subtract from pending
     TRANSACTION_PENDING(3, "Transaction Pending"),
-    TRANSACTION_PENDING_ROLLBACK(4, "Transaction Pending Rollback");
+    TRANSACTION_PENDING_ROLLBACK(4, "Transaction Pending Rollback"),
+    TRANSACTION_OUT_DIRECT(5, "Transaction Out Direct"); // subtract directly from available
 
     int code;
     String desc;

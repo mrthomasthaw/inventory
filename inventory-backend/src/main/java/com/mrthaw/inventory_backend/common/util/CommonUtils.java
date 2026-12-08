@@ -50,7 +50,4 @@ public class CommonUtils {
         return discountAmount;
     }
 
-    public static String getMessage(ApprovalException er) {
-        return er.getMessage();
-    }
 }

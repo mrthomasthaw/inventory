@@ -14,4 +14,8 @@ public interface StockBalanceService {
     void handleStockPending(StockTransactionEvent stockEvent);
 
     void handleStockPendingRollback(StockTransactionEvent stockEvent);
+
+    void handleStockOut(StockTransactionEvent event);
+
+    void handleStockOutDirect(StockTransactionEvent event);
 }

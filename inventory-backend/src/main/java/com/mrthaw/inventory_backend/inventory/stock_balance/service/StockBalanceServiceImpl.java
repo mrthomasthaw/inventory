@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -136,6 +138,54 @@ public class StockBalanceServiceImpl implements StockBalanceService {
     @Override
     public void handleStockIn(StockTransactionEvent stockEvent) {
 
+//        List<Long> itemIdList = stockEvent.getEventItems()
+//                .stream()
+//                .map(i -> i.itemId())
+//                .toList();
+//
+//        List<StockBalance> stockBalanceList = stockBalanceRepo.findAllByBusinessLocationAndItemIdIn(stockEvent.getBusinessLocationId(), itemIdList);
+//
+//        Map<String, StockBalance>  stockBalanceMap = stockBalanceList
+//                .stream()
+//                .collect(Collectors.toMap(stock -> {
+//                    String batch = stock.getBatch() != null ? stock.getBatch().getId().toString() : "";
+//
+//                    return stock.getItem().getId() + "_" + batch + "_" + stockEvent.getBusinessLocationId();
+//                }, Function.identity()));
+//
+//        for(StockBalance stockBalance : stockBalanceList) {
+//            String batch = stockBalance.getBatch() != null ? stockBalance.getBatch().getId().toString() : "";
+//
+//            String key = stockBalance.getItem().getId() + "_" + batch + "_" + stockEvent.getBusinessLocationId();
+//
+//            stockBalanceMap.put(key, stockBalance);
+//        }
+//
+//        List<StockBalance> stocks = new ArrayList<>();
+//        for(StockEventItem eventItem : stockEvent.getEventItems()) {
+//            String batch = eventItem.batchId() != null ? eventItem.batchId().toString() : "";
+//
+//            String key = eventItem.itemId() + "_" + batch + "_" + stockEvent.getBusinessLocationId();
+//
+//            StockBalance stock = stockBalanceMap.get(key);
+//            if(stock == null) {
+//                stock = StockBalance.builder()
+//                        .item(new Item(eventItem.itemId()))
+//                        .businessLocation(new BusinessLocation(stockEvent.getBusinessLocationId()))
+//                        .batch(eventItem.batchId() != null ? new Batch(eventItem.batchId()): null)
+//                        .availableQty(eventItem.qty())
+//                        .pendingQty(BigDecimal.ZERO)
+//                        .build();
+//            }
+//            else {
+//                stock.addAvailableQty(eventItem.qty());
+//            }
+//
+//            stocks.add(stock);
+//        }
+//
+//        stockBalanceRepo.saveAll(stocks);
+
         for(StockEventItem eventItem : stockEvent.getEventItems()) {
             StockBalance stock;
             if(eventItem.batchId() != null)
@@ -195,6 +245,41 @@ public class StockBalanceServiceImpl implements StockBalanceService {
                 throw new DataNotFoundException("Stock balance list not found");
 
             stock.movePendingQtyToAvailable(eventItem.qty());
+        }
+    }
+
+    @Override
+    public void handleStockOut(StockTransactionEvent event) {
+        for(StockEventItem eventItem : event.getEventItems()) {
+
+            StockBalance stock;
+
+            if(eventItem.batchId() != null)
+                stock = stockBalanceRepo.findInBatches(eventItem.itemId(), eventItem.batchId(), event.getBusinessLocationId());
+            else
+                stock = stockBalanceRepo.findInLocation(eventItem.itemId(), event.getBusinessLocationId());
+
+            if(stock == null)
+                throw new DataNotFoundException("Stock balance list not found");
+
+            stock.subtractPendingQty(eventItem.qty());
+        }
+    }
+
+    @Override
+    public void handleStockOutDirect(StockTransactionEvent event) {
+        for(StockEventItem eventItem : event.getEventItems()) {
+            StockBalance stock;
+
+            if(eventItem.batchId() != null)
+                stock = stockBalanceRepo.findInBatches(eventItem.itemId(), eventItem.batchId(), event.getBusinessLocationId());
+            else
+                stock = stockBalanceRepo.findInLocation(eventItem.itemId(), event.getBusinessLocationId());
+
+            if(stock == null)
+                throw new DataNotFoundException("Stock balance list not found");
+
+            stock.subtractAvailableQty(eventItem.qty());
         }
     }
 

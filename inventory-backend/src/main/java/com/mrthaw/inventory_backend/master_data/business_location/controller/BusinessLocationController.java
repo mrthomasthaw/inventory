@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -20,6 +21,11 @@ import java.util.Map;
 public class BusinessLocationController {
 
     private final BusinessLocationService businessLocationService;
+
+    @GetMapping
+    public ApiResponse<List<BusinessLocationResponseDto>> getAllBusinessLocations() {
+        return ApiResponse.success(businessLocationService.getAllBusinessLocations());
+    }
 
     @PostMapping("/search")
     public ApiResponse<PageResult<BusinessLocationResponseDto>> searchBusinessLocations(@RequestBody BusinessLocationSearchRequestDto searchDto) {

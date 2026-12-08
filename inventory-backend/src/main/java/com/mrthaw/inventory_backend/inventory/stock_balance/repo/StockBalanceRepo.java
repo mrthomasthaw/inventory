@@ -5,6 +5,7 @@ import com.mrthaw.inventory_backend.master_data.batch.entity.Batch;
 import com.mrthaw.inventory_backend.master_data.business_location.entity.BusinessLocation;
 import com.mrthaw.inventory_backend.master_data.item.entity.Item;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
@@ -36,4 +37,6 @@ public interface StockBalanceRepo extends JpaRepository<StockBalance, Long>, Jpa
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(value = "SELECT s From StockBalance s WHERE s.item.id = :itemId AND s.businessLocation.id = :locationId")
     StockBalance findInLocation(@Param("itemId") long itemId,  @Param("locationId") long businessLocationId);
+
+    
 }

@@ -157,7 +157,7 @@ const GoodsReceivedView = {
         <div v-if="isFormOpen" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
                 <h2 class="text-xl font-bold text-gray-900">
-                    {{ isEditing ? 'Edit Goods Received (' + form.goodsReceivedNo + ')' : 'Create New Goods Received' }}
+                    {{ isEditing ? 'Edit Goods Received' + (form.goodsReceivedNo ? ' (' + form.goodsReceivedNo + ')' : '') : 'Create New Goods Received' }}
                 </h2>
                 <button @click="closeForm" class="text-sm text-gray-500 hover:text-gray-700">✕ Cancel</button>
             </div>
@@ -170,7 +170,7 @@ const GoodsReceivedView = {
                         <select v-model="form.purchaseOrderNo"
                                 @change="onPurchaseOrderChange"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
-                            <option value="">Select Purchase Order</option>
+                            <option value="">None (Direct Goods Received)</option>
                             <option v-for="po in purchaseOrdersList" :key="po.id" :value="po.purchaseOrderNo">
                                 {{ po.purchaseOrderNo }}
                             </option>
